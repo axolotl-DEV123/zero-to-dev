@@ -130,7 +130,7 @@ const complete=x=>!!(done[x.id]&&built[x.id]);
 const cnt=l=>l.lessons.filter(complete).length;
 
 function renderNav(cur){
-  let h='<button class="tk sp" type="button" data-go="plan" aria-current="'+(cur==='plan')+'"><span>Study session</span><small>read 20 / build 80</small></button><button class="tk sp" type="button" data-go="jobs" aria-current="'+(cur==='jobs')+'"><span>Job path</span><small>12 months</small></button><button class="tk sp" type="button" data-go="iv" aria-current="'+(cur==='iv')+'"><span>Interview prep</span><small>mock · résumé</small></button>';
+  let h='<button class="tk sp" type="button" data-go="plan" aria-current="'+(cur==='plan')+'"><span>Study session</span><small>read 20 / build 80</small></button><button class="tk sp" type="button" data-go="jobs" aria-current="'+(cur==='jobs')+'"><span>Job path</span><small>12 months</small></button><button class="tk sp" type="button" data-go="iv" aria-current="'+(cur==='iv')+'"><span>Interview prep</span><small>mock · résumé</small></button><button class="tk sp" type="button" data-go="git" aria-current="'+(cur==='git')+'"><span>Git &amp; GitHub guide</span><small>commands · repos</small></button>';
   GROUPS.forEach(g=>{
     h+='<div class="nlabel" style="margin-top:14px">'+g[0]+'</div>';
     g[1].forEach(id=>{
@@ -773,6 +773,7 @@ function route(){
   if(x)renderLesson(x);
   else if(id==='plan')renderPlan();
   else if(id==='jobs')renderJobs();
+  else if(id==='git')renderGit();
   else if(id==='iv'||id.indexOf('iv/')===0)renderIv(id.slice(3));
   else if(BY[id]){const l=BY[id];location.hash=(l.lessons.find(z=>!complete(z))||l.lessons[0]).id;}
   else renderHome();

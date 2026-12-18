@@ -1,7 +1,7 @@
 s=open('./zero-to-dev-parts/orig_index.html').read()
 defs=open('./zero-to-dev-parts/defs.js').read()
 tracks=open('./zero-to-dev-parts/tracks.js').read()
-tail=open('./zero-to-dev-parts/hl.js').read()+'\n'+open('./zero-to-dev-parts/ivdata.js').read()+'\n'+open('./zero-to-dev-parts/sync.js').read()+'\n'+open('./zero-to-dev-parts/iv.js').read()+'\n'+open('./zero-to-dev-parts/chk.js').read()+'\n'+open('./zero-to-dev-parts/tail.js').read().replace('syncInit();\nroute();',open('./zero-to-dev-parts/libs-reg.js').read()+'\n'+open('./zero-to-dev-parts/study.js',encoding='utf-8').read()+'\nsyncInit();\nroute();',1)
+tail=open('./zero-to-dev-parts/hl.js').read()+'\n'+open('./zero-to-dev-parts/ivdata.js').read()+'\n'+open('./zero-to-dev-parts/sync.js').read()+'\n'+open('./zero-to-dev-parts/iv.js').read()+'\n'+open('./zero-to-dev-parts/chk.js').read()+'\n'+open('./zero-to-dev-parts/tail.js').read().replace('syncInit();\nroute();',open('./zero-to-dev-parts/libs-reg.js').read()+'\n'+open('./zero-to-dev-parts/study.js',encoding='utf-8').read()+'\n'+open('./zero-to-dev-parts/git.js',encoding='utf-8').read()+'\nsyncInit();\nroute();',1)
 css=open('./zero-to-dev-parts/extra.css').read()
 i=s.index("\n];\n\nconst ORDER")
 head=s[:i]

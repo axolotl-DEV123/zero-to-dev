@@ -109,4 +109,7 @@ ol.steps{padding-left:20px}ol.steps li{margin:6px 0}
 .sbr{position:sticky;top:12px}
 .idea{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--surface)}
 .idea p{margin:4px 0}.idea.cur{border-color:var(--accent)}
+pre.gcmd{margin:8px 0 4px;background:var(--code-bg);color:var(--code-ink);padding:10px 12px;border-radius:8px;overflow:auto;font:13px/1.5 var(--fm);white-space:pre}
+.btn2.sm{padding:3px 10px;font-size:13px;margin:0 0 10px}
+.gtab{border-collapse:collapse;width:100%;margin:10px 0;font-size:14.5px}.gtab th,.gtab td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}.gtab th{background:var(--soft)}
 </style>

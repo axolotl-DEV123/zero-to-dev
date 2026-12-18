@@ -122,6 +122,8 @@ const DICT = {
   'Passed.': 'Bestanden.', 'Fix the lines marked ×, then press Check again. Stuck? Use the hint button.': 'Korrigiere die mit × markierten Zeilen und prüfe erneut. Hängst du? Nutze den Tipp-Knopf.',
   'An AI can be wrong. Run your code to be sure.': 'Eine KI kann sich irren. Führe deinen Code aus, um sicherzugehen.',
   'Everything is stored on this computer.': 'Alles wird auf diesem Computer gespeichert.',
+  'Git & GitHub guide': 'Git- und GitHub-Anleitung', 'commands · repos': 'Befehle · Repos', 'Copy': 'Kopieren', 'Practice checklist': 'Übungs-Checkliste',
+  'How to use this page.': 'So nutzt du diese Seite.',
 };
 const RULES = [
   [/^(\d+) of (\d+) lessons done$/, m => m[1] + ' von ' + m[2] + ' Lektionen erledigt'],

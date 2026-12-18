@@ -19,6 +19,7 @@ To run Python, JavaScript or Java lessons on your own machine, install [Python](
 - **Reveal answer**, **Last help: how it works** and AI-made **variations** of each lesson to test what you learned.
 - **Ask Gemini** chat inside every lesson.
 - German mode: Settings, App language, Deutsch. Menus switch at once; lesson text is translated by Gemini the first time you open it and then saved.
+- Built-in **Git & GitHub guide**: every command, branches, pull requests, undoing mistakes, and a practice checklist.
 - Study sessions, job path, mock interviews, résumé review.
 
 Code you run executes with your normal user rights. What you send to AI features goes to Google.
