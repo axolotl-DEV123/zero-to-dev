@@ -2,7 +2,7 @@
 const NAT = z2dNative;
 const NAMES = { py: 'Python', js: 'Node.js', jv: 'Java (JDK 11+)' };
 const FILES = { py1: 'hello_python.py', py2: 'variables.py', py3: 'conditions.py', py4: 'lists_and_dicts.py', py5: 'functions.py', py6: 'comprehensions.py' };
-const EXT = { py: 'py', js: 'js', ts: 'ts', sql: 'sql', html: 'html', jv: 'java', c: 'c', cp: 'cpp', cs: 'cs', rs: 'rs', as: 'asm', ht: 'html' };
+const EXT = { py: 'py', js: 'js', ts: 'ts', sql: 'sql', html: 'html', jv: 'java', c: 'c', cp: 'cpp', cs: 'cs', rs: 'rs', as: 'asm', lu: 'lua', ht: 'html' };
 // without Node.js, JS and TS keep running in the sandboxed iframe
 const native = rn => rn === 'py' || rn === 'jv' || ((rn === 'js' || rn === 'ts') && TOOLS.includes('js'));
 let TOOLS = [];

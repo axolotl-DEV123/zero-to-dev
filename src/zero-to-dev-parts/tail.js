@@ -1,4 +1,4 @@
-const GROUPS=[['Foundations',['st','jt']],['Languages',['py','js','ts','ht','rs','jv','cs','c','cp','as']],['Practice',['al','pj']]];
+const GROUPS=[['Foundations',['st','jt']],['Languages',['py','js','ts','ht','rs','jv','cs','c','cp','as','lu']],['Practice',['al','pj']]];
 const BY={};LANGS.forEach(l=>{BY[l.id]=l;l.lessons.forEach((x,i)=>{x.lang=l;x.idx=i;});});
 const ALL=GROUPS.flatMap(g=>g[1]).flatMap(id=>BY[id].lessons);
 const LOOK={};ALL.forEach(x=>LOOK[x.id]=x);
