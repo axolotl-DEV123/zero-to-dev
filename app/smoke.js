@@ -95,6 +95,15 @@ module.exports = (app, win) => {
         IVSAM=async m=>({text:'ANSWER '+m.length+' **bold** \`x\`'});ivApply();r.on=!$('#chatSend').disabled;
         $('#chatIn').value='what is print?';$('#chatSend').click();await w(400);
         r.log=$('#chatLog').innerText;r.bold=!!$('#chatLog b');r.saved=ld('z2d-chat-py1',[]).length;IVSAM=null;return r})()`);
+      // ADHD mode: toggle in settings, nav hidden, timer runs, thought parks
+      report.adhd = await js(`(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));
+        const c=$('#setAdhd');c.checked=true;c.dispatchEvent(new Event('change'));await w(200);
+        const r={body:document.body.classList.contains('adhd'),navHidden:getComputedStyle($('#nav')).display==='none',bar:getComputedStyle($('#adhdBar')).display!=='none',saved:ld('z2d-set',{}).adhd===true};
+        $('#adhdGo').click();await w(2300);r.timer=$('#adhdTm').textContent;r.running=$('#adhdGo').textContent==='Pause';
+        const i=$('#adhdPark');i.value='buy milk';i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));r.parked=$('#adhdCnt').textContent;
+        $('#adhdSkip').click();r.brk=$('#adhdPh').textContent;
+        c.checked=false;c.dispatchEvent(new Event('change'));await w(100);r.off=!document.body.classList.contains('adhd')&&getComputedStyle($('#adhdBar')).display==='none';
+        localStorage.removeItem('z2d-park');return r})()`);
       // German: menus at once, lesson text through a fake AI
       await js(`localStorage.setItem('z2d-set',JSON.stringify({theme:'dark',lang:'en',ui:'de'}));location.reload()`);
       await new Promise(r => setTimeout(r, 2500));

@@ -20,6 +20,7 @@ To run Python, JavaScript or Java lessons on your own machine, install [Python](
 - **Ask Gemini** chat inside every lesson.
 - German mode: Settings, App language, Deutsch. Menus switch at once; lesson text is translated by Gemini the first time you open it and then saved.
 - Built-in **Git & GitHub guide**: every command, branches, pull requests, undoing mistakes, and a practice checklist.
+- **ADHD focus mode** (Settings): hides the lesson list, calms the page, 15-minute focus timer with breaks, a box to park distracting thoughts, and a nudge after 3 idle minutes.
 - Study sessions, job path, mock interviews, résumé review.
 
 Code you run executes with your normal user rights. What you send to AI features goes to Google.

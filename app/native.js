@@ -170,11 +170,13 @@ $('#keySave').onclick = () => { const v = $('#keyIn').value.trim(); if (v) setKe
 $('#keyDel').onclick = () => setKey('');
 
 /* ---- settings: theme + AI language ---- */
-const SET = Object.assign({ theme: 'system', lang: 'en', ui: 'en' }, ld('z2d-set', {}));
+const SET = Object.assign({ theme: 'system', lang: 'en', ui: 'en', adhd: false }, ld('z2d-set', {}));
 const applySet = () => {
   if (SET.theme === 'system') delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = SET.theme;
   MI_SET.spoken = SET.ui === 'de' ? 'de' : SET.lang;
+  document.body.classList.toggle('adhd', !!SET.adhd);
+  if (adReady) adhdSync();
   lsSet('zl-rsp', MI_SET.spoken);
 };
 applySet();
@@ -183,17 +185,56 @@ setBtn.type = 'button'; setBtn.id = 'setBtn'; setBtn.className = 'btn2'; setBtn.
 document.querySelector('header.top').append(setBtn);
 const setDlg = document.createElement('dialog');
 setDlg.id = 'setDlg'; setDlg.className = 'natdlg'; setDlg.setAttribute('aria-labelledby', 'setTitle');
-setDlg.innerHTML = '<h2 id="setTitle">Settings</h2><div class="form"><label>Theme<select id="setTheme"><option value="system">Same as Windows</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>App language<select id="setUi"><option value="en">English</option><option value="de">Deutsch</option></select></label><label>AI language<select id="setLang">' + Object.keys(IVLANG).map(k => '<option value="' + k + '">' + IVLANG[k][0] + '</option>').join('') + '</select></label></div><p class="how">AI language is what Gemini uses for mock interviews and résumé reviews. In German, menus are translated at once and lesson text is translated by Gemini the first time you open it (needs a Gemini key, then it is saved on this computer).</p><div class="chrow"><button class="btn" type="button" id="setClose">Close</button></div>';
+setDlg.innerHTML = '<h2 id="setTitle">Settings</h2><div class="form"><label>Theme<select id="setTheme"><option value="system">Same as Windows</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>App language<select id="setUi"><option value="en">English</option><option value="de">Deutsch</option></select></label><label>AI language<select id="setLang">' + Object.keys(IVLANG).map(k => '<option value="' + k + '">' + IVLANG[k][0] + '</option>').join('') + '</select></label><label><input type="checkbox" id="setAdhd" style="width:auto"> ADHD focus mode</label></div><p class="how">ADHD focus mode hides the lesson list, calms the page, adds a 15-minute focus timer with breaks, a box to park distracting thoughts, and a nudge after 3 idle minutes. AI language is what Gemini uses for mock interviews and résumé reviews. In German, menus are translated at once and lesson text is translated by Gemini the first time you open it (needs a Gemini key, then it is saved on this computer).</p><div class="chrow"><button class="btn" type="button" id="setClose">Close</button></div>';
 document.body.append(setDlg);
-setBtn.onclick = () => { $('#setTheme').value = SET.theme; $('#setLang').value = SET.lang; $('#setUi').value = SET.ui; setDlg.showModal(); };
+setBtn.onclick = () => { $('#setTheme').value = SET.theme; $('#setLang').value = SET.lang; $('#setUi').value = SET.ui; $('#setAdhd').checked = !!SET.adhd; setDlg.showModal(); };
 $('#setClose').onclick = () => setDlg.close();
-$('#setTheme').onchange = $('#setLang').onchange = $('#setUi').onchange = () => {
+$('#setTheme').onchange = $('#setLang').onchange = $('#setUi').onchange = $('#setAdhd').onchange = () => {
   const ui = SET.ui;
-  SET.theme = $('#setTheme').value; SET.lang = $('#setLang').value; SET.ui = $('#setUi').value;
+  SET.theme = $('#setTheme').value; SET.lang = $('#setLang').value; SET.ui = $('#setUi').value; SET.adhd = $('#setAdhd').checked;
   sv('z2d-set', SET); applySet();
   if (SET.ui !== ui) { location.reload(); return; }
   if (location.hash.indexOf('#iv') === 0) route();
 };
+
+/* ---- ADHD focus mode ---- */
+var adReady = false;
+const adhdCss = document.createElement('style');
+adhdCss.textContent = 'body.adhd *{animation:none!important;transition:none!important}body.adhd .shell{grid-template-columns:minmax(0,1fr);max-width:820px}body.adhd nav#nav{display:none;position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}body.adhd nav#nav.open{display:block}body.adhd .menu{display:inline-block}body.adhd main#main{font-size:1.08em;line-height:1.75}body.adhd main#main .prose,body.adhd main#main .try{max-width:68ch}#adhdBar{display:none;position:fixed;right:12px;bottom:12px;z-index:50;max-width:320px;padding:10px 12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 18px #0004;font-size:14px}body.adhd #adhdBar{display:block}#adhdBar .tm{font:600 22px ui-monospace,monospace}#adhdBar input{width:100%;margin-top:6px;padding:5px;font:inherit}#adhdBar button{margin-right:6px}#adhdNudge{margin-top:8px;padding:8px;border-radius:8px;background:var(--line)}';
+document.head.append(adhdCss);
+const adhdBar = document.createElement('div');
+adhdBar.id = 'adhdBar'; adhdBar.setAttribute('role', 'region'); adhdBar.setAttribute('aria-label', 'Focus helper');
+adhdBar.innerHTML = '<div><span id="adhdPh">Focus</span> <span class="tm" id="adhdTm">15:00</span></div><div><button class="btn2" type="button" id="adhdGo">Start</button><button class="btn2" type="button" id="adhdSkip">Skip</button></div><input id="adhdPark" placeholder="Distracted? Park the thought here, press Enter" aria-label="Park a thought"><details><summary id="adhdCnt">Parked: 0</summary><ul id="adhdList"></ul></details><div id="adhdNudge" hidden></div>';
+document.body.append(adhdBar);
+const AD = { focus: 15 * 60, brk: 5 * 60 };
+let adPh = 'Focus', adLeft = AD.focus, adRun = false, adIdle = 0, adTick = 0;
+const adPark = ld('z2d-park', []);
+const adDraw = () => {
+  $('#adhdPh').textContent = adPh;
+  $('#adhdTm').textContent = String(Math.floor(adLeft / 60)).padStart(2, '0') + ':' + String(adLeft % 60).padStart(2, '0');
+  $('#adhdGo').textContent = adRun ? 'Pause' : 'Start';
+  $('#adhdCnt').textContent = 'Parked: ' + adPark.length;
+  $('#adhdList').innerHTML = adPark.map(t => '<li>' + esc(t) + '</li>').join('');
+};
+const adBeep = () => { try { const a = new AudioContext(), o = a.createOscillator(); o.connect(a.destination); o.frequency.value = 660; o.start(); o.stop(a.currentTime + 0.25); } catch (e) {} };
+const adNudge = m => { const n = $('#adhdNudge'); n.textContent = m; n.hidden = !m; };
+const adSwitch = () => {
+  adPh = adPh === 'Focus' ? 'Break' : 'Focus'; adLeft = adPh === 'Focus' ? AD.focus : AD.brk; adRun = false;
+  adNudge(adPh === 'Break' ? 'Break time. Stand up, drink water, look away from the screen.' : 'Ready? Pick one tiny step and press Start.');
+  adBeep(); adDraw();
+};
+const adStep = () => {
+  if (!document.body.classList.contains('adhd')) return;
+  if (adRun) { adLeft--; adIdle = 0; if (adLeft <= 0) adSwitch(); }
+  else if (adPh === 'Focus' && ++adIdle === 180) { adNudge('Stuck? Do only the next tiny step: read the task once, then write one line.'); adBeep(); }
+  adDraw();
+};
+function adhdSync() { clearInterval(adTick); if (document.body.classList.contains('adhd')) { adTick = setInterval(adStep, 1000); adDraw(); } }
+$('#adhdGo').onclick = () => { adRun = !adRun; adIdle = 0; adNudge(''); adDraw(); };
+$('#adhdSkip').onclick = adSwitch;
+$('#adhdPark').onkeydown = e => { if (e.key === 'Enter' && e.target.value.trim()) { adPark.push(e.target.value.trim()); sv('z2d-park', adPark); e.target.value = ''; adDraw(); } };
+['keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => { adIdle = 0; if (!$('#adhdNudge').hidden && adRun) adNudge(''); }, true));
+adReady = true; adhdSync();
 
 /* ---- start ---- */
 NAT.tools().then(t => {
