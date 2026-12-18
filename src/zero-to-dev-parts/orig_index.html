@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zero to Dev</title>
+<meta name="claude:search" content="An interactive coding course that takes a learner from absolute beginner to advanced across ten tracks: programming basics, Python, JavaScript, TypeScript, HTML and CSS, Java, C, C++, C# and x86-64 assembly. Each lesson has a short explanation, an editable code sample, a quiz and saved progress. JavaScript, TypeScript, HTML and Python code runs in the page. Also known as a programming tutorial or code academy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* layout idea: left rail of tracks and lessons, right column with one lesson at a time: read, edit, run, quiz */
+:root{--bg:#f4f6f9;--surface:#fff;--ink:#141a23;--mute:#59636f;--line:#dbe0e7;--accent:#2f5bea;--on-accent:#fff;--soft:#e9eefc;--code-bg:#10161f;--code-ink:#e4ebf5;--ok:#17855a;--mid:#a86a0a;--hard:#c0392b;--fd:'Bricolage Grotesque',system-ui,sans-serif;--fb:'IBM Plex Sans',system-ui,sans-serif;--fm:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1118;--surface:#141b25;--ink:#e6ebf2;--mute:#97a2b1;--line:#27313e;--accent:#8ea8ff;--on-accent:#0c1118;--soft:#1b2640;--code-bg:#0a0f16;--ok:#4cc38a;--mid:#e0a64a;--hard:#ff7a6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1118;--surface:#141b25;--ink:#e6ebf2;--mute:#97a2b1;--line:#27313e;--accent:#8ea8ff;--on-accent:#0c1118;--soft:#1b2640;--code-bg:#0a0f16;--ok:#4cc38a;--mid:#e0a64a;--hard:#ff7a6b;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--fb)}
+h1,h2,h3{font-family:var(--fd);text-wrap:balance;line-height:1.15;margin:0}code{font-family:var(--fm);font-size:.88em;background:var(--soft);padding:.1em .35em;border-radius:4px}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}a{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{font-family:var(--fd);font-weight:800;font-size:20px;background:none;border:0;padding:0;letter-spacing:-.01em}
+.brand span{color:var(--accent)}
+.grow{flex:1}
+.pill{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:3px 12px;white-space:nowrap}
+.menu{display:none;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 12px;font-size:14px}
+.shell{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav#nav{position:sticky;top:53px;align-self:start;max-height:calc(100vh - 53px);overflow:auto;padding:16px 12px 40px 16px;border-right:1px solid var(--line)}
+main#main{padding:28px 24px 80px;min-width:0}
+@media (max-width:860px){.menu{display:inline-block}.shell{grid-template-columns:minmax(0,1fr)}nav#nav{display:none;position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}nav#nav.open{display:block}main#main{padding:20px 16px 70px}}
+</style>
+<header class="top">
+  <button class="brand" id="home" type="button">Zero to <span>Dev</span></button>
+  <span class="grow"></span>
+  <span class="pill" id="overall">0 of 0 lessons</span>
+  <button class="menu" id="menu" type="button" aria-expanded="false">Lessons</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Courses"></nav>
+  <main id="main"></main>
+</div>
+
+<style>
+.tk{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:7px 10px;margin:0 0 2px;font-size:14.5px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tk:hover{background:var(--soft)}.tk[aria-current=true]{background:var(--soft);font-weight:600}
+.tk small{color:var(--mute);font-variant-numeric:tabular-nums}
+.lv{font:600 11px var(--fb);letter-spacing:.08em;text-transform:uppercase;margin:14px 10px 4px;display:flex;align-items:center;gap:6px}
+.lv i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.ls{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-left:2px solid var(--line);padding:5px 10px;margin-left:12px;width:calc(100% - 12px);font-size:14px;line-height:1.35;color:var(--mute)}
+.ls:hover{color:var(--ink)}.ls[aria-current=true]{color:var(--ink);font-weight:600;border-left-color:var(--accent)}
+.ls .ck{flex:none;width:15px;height:15px;border-radius:50%;border:1.5px solid var(--line);margin-top:2px;display:grid;place-items:center;font-size:10px;color:var(--on-accent)}
+.ls.done .ck{background:var(--ok);border-color:var(--ok)}
+.nlabel{font:600 11px var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 10px 8px}
+</style>
+
+<style>
+.hero{max-width:760px;margin-bottom:28px}
+.hero h1{font-size:clamp(32px,5vw,50px);font-weight:800;letter-spacing:-.02em}
+.hero p{color:var(--mute);font-size:18px;margin:14px 0 18px}
+.cta{background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:11px 20px;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:0 0 30px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:8px}
+.card:hover{border-color:var(--accent)}
+.card h3{font-size:19px;display:flex;justify-content:space-between;align-items:baseline}
+.card h3 small{font:500 13px var(--fb);color:var(--mute)}
+.card p{margin:0;color:var(--mute);font-size:14.5px;flex:1}
+.bar{height:5px;border-radius:9px;background:var(--line);overflow:hidden}.bar b{display:block;height:100%;background:var(--accent)}
+.path{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;max-width:860px}
+.path ol{margin:10px 0 0;padding-left:20px}.path li{margin:4px 0}
+</style>
+
+<style>
+.crumb{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.tag{font:600 11px var(--fb);letter-spacing:.07em;text-transform:uppercase;border:1px solid currentColor;border-radius:99px;padding:1px 9px}
+.lesson{max-width:860px}.lesson h1{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-.015em;margin-bottom:14px}
+.prose{max-width:68ch}.prose p{margin:0 0 12px}.prose ul{margin:0 0 12px;padding-left:20px}
+.try{border-left:3px solid var(--accent);background:var(--soft);padding:9px 14px;border-radius:0 8px 8px 0;margin:14px 0 18px;max-width:68ch}
+.ed{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.edbar{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid #26303d;flex-wrap:wrap}
+.edbar .lbl{color:#8896a8;font:12px var(--fm);margin-right:auto}
+.btn{border:1px solid #33404f;background:#18212d;color:#dbe4f0;border-radius:7px;padding:5px 12px;font-size:13px}.btn:hover{border-color:#5b6b80}
+.btn.run{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+textarea.code{display:block;width:100%;background:transparent;color:var(--code-ink);border:0;resize:vertical;padding:12px 14px;font:13.5px/1.55 var(--fm);tab-size:4;white-space:pre;overflow:auto;min-height:140px}
+textarea.code:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent)}
+.out{border-top:1px solid #26303d;background:#0b1118;color:#cfe0f3;font:13px/1.55 var(--fm);padding:10px 14px;min-height:54px;max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.out .e{color:#ff8b7d}.out .w{color:#f0bb5a}.out .s{color:#8896a8}
+.out iframe{width:100%;height:320px;border:0;background:#fff;border-radius:6px;display:block}
+.out.web{padding:0;background:#fff}
+.how{font-size:13.5px;color:var(--mute);margin:10px 0 0;max-width:68ch}
+.quiz{margin-top:26px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;max-width:68ch}
+.quiz h3{font-size:18px;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:0 0 8px}
+.opt:hover{border-color:var(--accent)}.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--surface))}.opt.bad{border-color:var(--hard);background:color-mix(in srgb,var(--hard) 12%,var(--surface))}
+.why{margin:6px 0 0;font-size:14.5px}.why b.ok{color:var(--ok)}.why b.no{color:var(--hard)}
+.pn{display:flex;justify-content:space-between;gap:10px;margin-top:26px;max-width:860px}
+.pn button{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px 16px}.pn button:hover{border-color:var(--accent)}.pn button[disabled]{opacity:.4;cursor:default}
+</style>
+
+<script>
+const r=String.raw;
+const CLOSE='<'+'/script';
+const fix=s=>s.replace(/‵/g,'`').replace(/§\{/g,'$'+'{').replace(/<~\/script/g,CLOSE);
+const L=(id,lv,t,x,tr,c,o,q)=>({id,lv,t,x,tr,c:fix(c).replace(/^\n/,'').replace(/\s+$/,''),o:o?fix(o).replace(/^\n/,'').replace(/\s+$/,''):'',q});
+const LV={b:['Beginner','var(--ok)'],i:['Intermediate','var(--mid)'],a:['Advanced','var(--hard)']};
+
+const LANGS=[
+/* ---------------- START ---------------- */
+{id:'st',name:'Start here',run:'js',blurb:'No experience needed. Learn what a program is, using code that runs right in this page.',lessons:[
+L('st1','b','Your first program',
+r`<p>A <strong>program</strong> is a list of instructions that a computer follows in order, one line at a time, from top to bottom. Here the language is JavaScript, because it runs instantly in your browser.</p><p><code>console.log()</code> prints a value so you can see it. Text goes inside quotes. Lines that start with <code>//</code> are comments: notes for humans that the computer skips.</p>`,
+r`Change the text inside the quotes, then press <b>Run</b> (or Ctrl+Enter).`,
+r`
+// Comments start with two slashes. The computer ignores them.
+console.log("Hello, world!");
+console.log("Computers follow instructions in order.");
+console.log(2 + 3);
+`,'',['In what order does a program run its lines?',['Bottom to top','Top to bottom','In random order'],1,'The computer starts at the first line and moves down, unless the code says to jump somewhere else.']),
+L('st2','b','Variables and types',
+r`<p>A <strong>variable</strong> is a named box that holds a value. <code>let</code> makes a box you can change later. <code>const</code> makes one that you cannot reassign.</p><p>Every value has a <strong>type</strong>: <em>string</em> (text), <em>number</em>, or <em>boolean</em> (true or false). <code>typeof</code> tells you which.</p>`,
+r`Add a variable called <code>city</code> and print it.`,
+r`
+let name = "Ada";
+let age = 36;
+const isProgrammer = true;
+console.log(name, age, isProgrammer);
+
+age = age + 1;                      // change what the box holds
+console.log("Next year:", age);
+console.log(typeof name, typeof age, typeof isProgrammer);
+`,'',['Which keyword creates a variable that cannot be reassigned?',['let','const','typeof'],1,'<code>const</code> locks the name to its first value. Use it by default and switch to <code>let</code> only when the value must change.']),
+L('st3','b','Making decisions',
+r`<p>An <code>if</code> statement runs a block of code only when a condition is true. Add <code>else if</code> and <code>else</code> for other cases.</p><p>Combine conditions with <code>&&</code> (and), <code>||</code> (or) and <code>!</code> (not).</p>`,
+r`Set <code>temperature</code> to 30, then to 5, and watch the answer change.`,
+r`
+let temperature = 18;
+
+if (temperature > 25) {
+  console.log("Warm");
+} else if (temperature > 10) {
+  console.log("Mild");
+} else {
+  console.log("Cold");
+}
+
+console.log(5 > 3 && 2 > 1);   // true and true
+console.log(5 > 3 || false);   // true or false
+console.log(!true);            // not true
+`,'',['What does <code>true && false</code> evaluate to?',['true','false','undefined'],1,'<code>&&</code> needs both sides to be true. One false side makes the whole thing false.']),
+L('st4','b','Repeating with loops',
+r`<p>A <strong>loop</strong> repeats code. A <code>for</code> loop has three parts: a start, a condition to keep going, and a step. A <code>while</code> loop repeats as long as its condition stays true.</p>`,
+r`Make the first loop count to 10 instead of 5.`,
+r`
+for (let i = 1; i <= 5; i++) {
+  console.log("Step", i);
+}
+
+let total = 0;
+let n = 1;
+while (n <= 10) {
+  total += n;      // same as total = total + n
+  n++;
+}
+console.log("Sum of 1 to 10 =", total);
+`,'',['How many times does <code>for (let i = 0; i &lt; 3; i++)</code> run its body?',['2','3','4'],1,'i takes the values 0, 1 and 2. At 3 the condition fails, so the loop stops.']),
+L('st5','b','Functions',
+r`<p>A <strong>function</strong> packages steps under a name so you can reuse them. It takes inputs (<em>parameters</em>) and can send a result back with <code>return</code>.</p>`,
+r`Write a function <code>cube(n)</code> and print <code>cube(3)</code>.`,
+r`
+function square(n) {
+  return n * n;
+}
+
+const greet = (name) => "Hello, " + name + "!";   // arrow function
+
+console.log(square(7));
+console.log(greet("Grace"));
+
+function area(width, height = 1) {   // height has a default
+  return width * height;
+}
+console.log(area(3, 4), area(5));
+`,'',['What does <code>return</code> do?',['Prints a value','Sends a value back and ends the function','Repeats the function'],1,'Return hands a value to whoever called the function and stops it immediately.']),
+L('st6','b','Solving a problem step by step',
+r`<p>Programming is mostly breaking a big problem into small steps. To find the best score in a list: start with the first score as the best, look at each other score, and replace the best whenever you find a bigger one.</p>`,
+r`Change the code to find the <em>lowest</em> score instead.`,
+r`
+const scores = [72, 95, 88, 61, 79];
+
+let best = scores[0];
+for (const s of scores) {
+  if (s > best) best = s;
+}
+console.log("Best:", best);
+
+let sum = 0;
+for (const s of scores) sum += s;
+console.log("Average:", sum / scores.length);
+`,'',['What is a good first move on a hard problem?',['Write everything at once','Split it into small steps','Copy code without reading it'],1,'Small steps are easier to write, test and fix. This habit matters more than any single language.'])
+]},
+
+/* ---------------- PYTHON ---------------- */
+{id:'py',name:'Python',run:'py',blurb:'Readable and powerful. Used for scripting, data, automation and AI. Runs in this page after a one-time download.',lessons:[
+L('py1','b','Hello, Python',
+r`<p>Python uses plain words and indentation instead of braces. <code>print()</code> shows output. Math follows the usual order: multiplication before addition.</p>`,
+r`Print your name three times using <code>*</code>.`,
+r`
+print("Hello, world!")
+print("Python reads top to bottom.")
+print(2 + 3 * 4)     # 14, not 20
+print("ha" * 3)       # text can be repeated
+`,'',['What does <code>2 + 3 * 4</code> give?',['20','14','24'],1,'Multiplication happens first: 3 * 4 is 12, then 2 + 12 is 14.']),
+L('py2','b','Variables, types and f-strings',
+r`<p>You do not declare types in Python; you just assign. An <strong>f-string</strong> (<code>f"..."</code>) puts values into text with <code>{}</code>, and can format them: <code>{x:.2f}</code> keeps two decimals.</p><p><code>//</code> is whole-number division, <code>%</code> is the remainder, <code>**</code> is a power.</p>`,
+r`Print your age in 10 years inside an f-string.`,
+r`
+name = "Ada"
+age = 36
+height = 1.7
+
+print(f"{name} is {age} years old")
+print(type(name), type(age), type(height))
+
+age += 1
+print(f"Next year: {age}")
+print(f"{height:.2f} m and {10/3:.3f}")
+print(7 // 2, 7 % 2, 2 ** 10)
+`,'',['What does <code>7 // 2</code> return?',['3.5','3','4'],1,'Floor division drops the fraction: 7 divided by 2 is 3 remainder 1.']),
+L('py3','b','Conditions and loops',
+r`<p>Blocks are defined by indentation (four spaces). <code>for</code> loops walk through a sequence; <code>range(1, 6)</code> gives 1 to 5. <code>while</code> loops repeat until a condition turns false.</p>`,
+r`Print only the odd numbers up to 9.`,
+r`
+for i in range(1, 6):
+    if i % 2 == 0:
+        print(i, "is even")
+    else:
+        print(i, "is odd")
+
+count = 3
+while count > 0:
+    print("T-minus", count)
+    count -= 1
+print("Liftoff!")
+`,'',['What numbers does <code>range(1, 4)</code> produce?',['1, 2, 3, 4','1, 2, 3','0, 1, 2, 3'],1,'The end value is excluded, so you get 1, 2 and 3.']),
+L('py4','b','Lists, dictionaries, sets and tuples',
+r`<ul><li><strong>list</strong>: ordered and changeable <code>[1, 2]</code></li><li><strong>dict</strong>: key to value pairs <code>{"a": 1}</code></li><li><strong>set</strong>: unique items only <code>{1, 2}</code></li><li><strong>tuple</strong>: ordered and fixed <code>(1, 2)</code></li></ul>`,
+r`Add a fourth fruit and print the list length.`,
+r`
+fruits = ["apple", "banana"]
+fruits.append("cherry")
+print(fruits[0], fruits[-1], len(fruits))   # -1 is the last item
+
+person = {"name": "Ada", "age": 36}
+person["lang"] = "Python"
+for key, value in person.items():
+    print(key, "->", value)
+
+print(set([1, 2, 2, 3, 3, 3]))   # duplicates vanish
+
+x, y = (3, 4)                    # unpacking a tuple
+print(x + y)
+`,'',['Which type keeps only unique values?',['list','set','tuple'],1,'A set drops duplicates automatically, and checking membership in it is fast.']),
+L('py5','b','Functions',
+r`<p>Define a function with <code>def</code>. Parameters can have defaults, and a function can return several values as a tuple. <code>*args</code> collects any number of extra arguments.</p>`,
+r`Write <code>def average(*nums)</code> and test it.`,
+r`
+def greet(name, punctuation="!"):
+    return f"Hello, {name}{punctuation}"
+
+print(greet("Grace"))
+print(greet("Linus", "?"))
+
+def stats(nums):
+    return min(nums), max(nums), sum(nums) / len(nums)
+
+low, high, avg = stats([4, 8, 15, 16, 23, 42])
+print(low, high, avg)
+
+def total(*nums):
+    return sum(nums)
+print(total(1, 2, 3))
+`,'',['What does a function return if it has no <code>return</code> statement?',['0','None','An error'],1,'It returns <code>None</code>, Python\'s "nothing" value.']),
+L('py6','i','Comprehensions and strings',
+r`<p>A <strong>comprehension</strong> builds a list, dict or set in one expression: <code>[expr for item in items if condition]</code>. Strings have many helpers (<code>upper</code>, <code>split</code>, <code>join</code>) and support slicing: <code>s[start:stop:step]</code>.</p>`,
+r`Make a list of the cubes of 1 to 5.`,
+r`
+squares = [n * n for n in range(1, 6)]
+evens = [n for n in range(10) if n % 2 == 0]
+print(squares)
+print(evens)
+
+word = "Programming"
+print(word.upper(), word[:4], word[::-1])
+
+sentence = "the quick brown fox"
+print(sentence.title())
+print(sentence.split())
+print("-".join(sentence.split()))
+
+lengths = {w: len(w) for w in sentence.split()}
+print(lengths)
+`,'',['What does <code>"Python"[::-1]</code> give?',['"Python"','"nohtyP"','"Pyt"'],1,'A step of -1 walks the string backwards.']),
+L('py7','i','Classes and objects',
+r`<p>A <strong>class</strong> bundles data and behavior. <code>__init__</code> runs when you create an object; <code>self</code> is the object itself. <code>__repr__</code> controls how it prints. A subclass inherits everything and can add or override methods.</p>`,
+r`Add a <code>withdraw</code> method that refuses to go below zero.`,
+r`
+class Account:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount):
+        self.balance += amount
+
+    def __repr__(self):
+        return f"Account({self.owner!r}, {self.balance})"
+
+class Savings(Account):
+    def add_interest(self, rate):
+        self.deposit(self.balance * rate)
+
+acct = Account("Ada", 100)
+acct.deposit(50)
+print(acct)
+
+s = Savings("Grace", 200)
+s.add_interest(0.1)
+print(s)
+`,'',['What is <code>self</code>?',['A keyword that creates a class','The object the method was called on','A global variable'],1,'Python passes the object as the first argument of every method; by convention it is called <code>self</code>.']),
+L('py8','i','Errors and context managers',
+r`<p><code>try</code>/<code>except</code> handles errors without crashing. <code>finally</code> always runs. A <strong>context manager</strong> (<code>with</code>) guarantees cleanup, such as closing a file, even when an error occurs.</p>`,
+r`Call <code>safe_div(5, "a")</code> and catch the <code>TypeError</code> too.`,
+r`
+def safe_div(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        return None
+
+print(safe_div(10, 2))
+print(safe_div(1, 0))
+
+try:
+    int("abc")
+except ValueError as e:
+    print("Bad number:", e)
+
+from contextlib import contextmanager
+
+@contextmanager
+def section(name):
+    print("start", name)
+    try:
+        yield
+    finally:
+        print("end", name)
+
+with section("work"):
+    print("inside")
+`,'',['When does a <code>finally</code> block run?',['Only after an error','Only when there is no error','Always'],2,'It runs whether the code succeeded, failed or returned early.']),
+L('py9','a','Generators and decorators',
+r`<p>A <strong>generator</strong> uses <code>yield</code> to produce values one at a time, lazily, so even an infinite sequence is fine. A <strong>decorator</strong> is a function that wraps another function to add behavior without editing it.</p>`,
+r`Write a decorator that prints how long a function took, using <code>time.perf_counter()</code>.`,
+r`
+import functools
+from itertools import islice
+
+def countdown(n):
+    while n > 0:
+        yield n
+        n -= 1
+
+print(list(countdown(3)))
+
+def logged(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        print("calling", fn.__name__, args)
+        return fn(*args, **kwargs)
+    return wrapper
+
+@logged
+def add(a, b):
+    return a + b
+
+print(add(2, 3))
+
+def fib():
+    a, b = 0, 1
+    while True:
+        yield a
+        a, b = b, a + b
+
+print(list(islice(fib(), 10)))
+`,'',['Why use a generator instead of building a list?',['It is always faster to write','It produces items lazily and uses little memory','It sorts the data'],1,'A generator computes each value only when asked, so it can stream huge or infinite data.']),
+L('py10','a','Dataclasses and asyncio',
+r`<p><code>@dataclass</code> writes <code>__init__</code>, <code>__repr__</code> and comparisons for you. <code>asyncio</code> runs many waiting tasks concurrently with <code>async</code>/<code>await</code>.</p><p>In a normal script you finish with <code>asyncio.run(main())</code>. This page already runs an event loop, so it uses <code>await main()</code> at the top level instead.</p>`,
+r`Add a third task to <code>gather</code> with a 0.05 second delay.`,
+r`
+import asyncio
+from dataclasses import dataclass
+
+@dataclass(order=True)
+class Task:
+    priority: int
+    name: str
+
+tasks = sorted([Task(3, "write"), Task(1, "plan"), Task(2, "code")])
+print([t.name for t in tasks])
+
+async def fetch(name, delay):
+    await asyncio.sleep(delay)
+    print("done", name)
+    return name.upper()
+
+async def main():
+    results = await asyncio.gather(fetch("a", 0.2), fetch("b", 0.1))
+    print(results)
+
+await main()
+`,'',['Why does <code>gather</code> finish faster than awaiting each task one after another?',['It skips the waiting','The tasks wait at the same time','It uses more CPU cores'],1,'While one task sleeps, the loop runs the others. Total time is about the longest wait, not the sum.'])
+]},
+
+/* ---------------- JAVASCRIPT ---------------- */
+{id:'js',name:'JavaScript',run:'js',blurb:'The language of the web, now also on servers. Runs instantly in this page.',lessons:[
+L('js1','b','Values and operators',
+r`<p>JavaScript converts types automatically, which is handy and sometimes surprising. Prefer <code>===</code> (strict equality) over <code>==</code>. Use <code>??</code> to fall back only on <code>null</code> or <code>undefined</code>, and <code>||</code> to fall back on any falsy value.</p>`,
+r`Predict each line before you run it.`,
+r`
+console.log(10 / 4, 10 % 4, 2 ** 8);
+console.log("5" + 3, "5" - 3);       // + joins text, - does math
+console.log(0.1 + 0.2);               // floating point
+console.log(0.1 + 0.2 === 0.3);
+console.log(1 === "1", 1 == "1");
+console.log(null ?? "default", 0 || "fallback", 0 ?? "kept");
+`,'',['What does <code>"5" + 3</code> give?',['8','"53"','An error'],1,'With a string on one side, <code>+</code> joins text, so the number 3 becomes "3".']),
+L('js2','b','Arrays and objects',
+r`<p>Arrays hold ordered lists; objects hold named properties. <strong>Destructuring</strong> pulls values out in one line, and the <strong>spread</strong> operator <code>...</code> copies or merges.</p>`,
+r`Add a <code>city</code> property in the copy.`,
+r`
+const nums = [3, 1, 2];
+nums.push(4);
+console.log(nums, nums.length);
+
+const user = { name: "Ada", langs: ["JS", "Python"] };
+const { name, langs: [first] } = user;
+console.log(name, first);
+
+const copy = { ...user, age: 36 };
+console.log(copy);
+console.log(Object.keys(copy), [...nums, 9]);
+`,'',['What does <code>{ ...a, x: 1 }</code> do?',['Changes a','Makes a new object with a\'s properties plus x','Deletes a'],1,'Spread copies properties into a new object; the original stays untouched.']),
+L('js3','b','Functions and scope',
+r`<p>Functions are values: you can store them, pass them and return them. <code>let</code> and <code>const</code> are scoped to the nearest <code>{ }</code> block. Parameters can have defaults, and <code>...rest</code> gathers extra arguments into an array.</p>`,
+r`Write an arrow function that returns the largest of its arguments.`,
+r`
+function hoisted() { return "functions can be called before they are defined"; }
+console.log(hoisted());
+
+const add = (a, b = 10) => a + b;
+console.log(add(1), add(1, 2));
+
+const sum = (...n) => n.reduce((a, b) => a + b, 0);
+console.log(sum(1, 2, 3, 4));
+
+{
+  let inner = "block scoped";
+  console.log(inner);
+}
+console.log(typeof inner);
+`,'',['Where is a <code>let</code> variable visible?',['Everywhere','Inside its block','Only in functions'],1,'<code>let</code> and <code>const</code> are block scoped.']),
+L('js4','i','map, filter and reduce',
+r`<p>Instead of writing loops by hand, transform arrays with <strong>map</strong> (change each item), <strong>filter</strong> (keep some), <strong>reduce</strong> (combine into one value), plus <code>find</code>, <code>some</code> and <code>sort</code>.</p>`,
+r`Get the total age of people over 30.`,
+r`
+const people = [
+  { n: "Ada", a: 36 },
+  { n: "Linus", a: 28 },
+  { n: "Grace", a: 45 },
+];
+
+console.log(people.map(p => p.n));
+console.log(people.filter(p => p.a > 30).map(p => p.n));
+console.log(people.reduce((sum, p) => sum + p.a, 0));
+console.log([...people].sort((x, y) => x.a - y.a).map(p => p.n));
+console.log(people.find(p => p.n === "Grace"), people.some(p => p.a > 40));
+`,'',['Which method turns an array into a single value?',['map','filter','reduce'],2,'<code>reduce</code> carries an accumulator through the array and returns its final value.']),
+L('js5','i','Closures',
+r`<p>A <strong>closure</strong> is a function that remembers the variables around where it was created, even after that outer function has finished. They power counters, private state and callbacks.</p>`,
+r`Make a <code>makeAdder(n)</code> that returns a function adding n.`,
+r`
+function counter() {
+  let c = 0;
+  return () => ++c;
+}
+const a = counter();
+const b = counter();
+console.log(a(), a(), a(), b());   // each counter has its own c
+
+for (var i = 0; i < 3; i++) setTimeout(() => console.log("var", i), 0);
+for (let j = 0; j < 3; j++) setTimeout(() => console.log("let", j), 0);
+`,'',['Why does the <code>var</code> loop print 3 three times?',['All callbacks share one i, which is 3 by the time they run','setTimeout is broken','var cannot hold numbers'],0,'<code>var</code> has one binding for the whole loop. <code>let</code> creates a fresh one per iteration.']),
+L('js6','i','Classes and prototypes',
+r`<p>Classes are syntax over JavaScript's prototype system. They support <code>extends</code>, <code>super</code>, getters, <code>static</code> methods and <strong>private fields</strong> that start with <code>#</code>.</p>`,
+r`Add a method to <code>Dog</code> and call it.`,
+r`
+class Animal {
+  #energy = 10;
+  constructor(name) { this.name = name; }
+  speak() { return ‵§{this.name} makes a sound‵; }
+  get energy() { return this.#energy; }
+  static create(name) { return new this(name); }
+}
+
+class Dog extends Animal {
+  speak() { return super.speak() + " (woof)"; }
+}
+
+const d = Dog.create("Rex");
+console.log(d.speak(), d.energy, d instanceof Animal);
+console.log(Object.getPrototypeOf(d) === Dog.prototype);
+`,'',['What does a <code>#</code> in front of a field mean?',['It is a comment','It is private to the class','It is constant'],1,'Private fields cannot be read or written from outside the class body.']),
+L('js7','a','Promises and async/await',
+r`<p>A <strong>Promise</strong> stands for a value that arrives later. <code>await</code> pauses an <code>async</code> function until a promise settles. <code>Promise.all</code> runs promises in parallel. Errors become exceptions you can <code>try/catch</code>.</p>`,
+r`Make one of the waits reject and see the error path.`,
+r`
+const wait = (ms, v) => new Promise(res => setTimeout(() => res(v), ms));
+
+async function main() {
+  console.log("start");
+  const a = await wait(100, "A");
+  console.log("got", a);
+
+  const [b, c] = await Promise.all([wait(200, "B"), wait(100, "C")]);
+  console.log(b, c);
+
+  try {
+    await Promise.reject(new Error("boom"));
+  } catch (e) {
+    console.log("caught", e.message);
+  }
+}
+
+main();
+console.log("sync end");
+`,'',['Why does "sync end" print before "got A"?',['await is skipped','main() yields at the first await and the rest runs later','It is a bug'],1,'An async function runs synchronously until its first <code>await</code>, then hands control back.']),
+L('js8','a','The event loop',
+r`<p>JavaScript runs one thing at a time. When the stack is empty, it runs all queued <strong>microtasks</strong> (promise callbacks) first, then one <strong>macrotask</strong> (such as a timer). That is why a promise <code>.then</code> beats <code>setTimeout(…, 0)</code>.</p>`,
+r`Predict the order, then run.`,
+r`
+console.log("1 sync");
+setTimeout(() => console.log("5 timeout"), 0);
+Promise.resolve().then(() => console.log("3 microtask"));
+queueMicrotask(() => console.log("4 microtask 2"));
+console.log("2 sync");
+`,'',['Which runs first after the current code finishes?',['Timer callbacks','Promise callbacks (microtasks)','Neither, they run in parallel'],1,'The microtask queue is drained completely before the next timer callback.']),
+L('js9','a','Generators, iterators and Proxy',
+r`<p>Anything with a <code>[Symbol.iterator]</code> method works with <code>for…of</code> and spread. <strong>Generators</strong> (<code>function*</code>) make iterators easy. A <strong>Proxy</strong> intercepts operations such as reading or setting properties, which is how many frameworks track changes.</p>`,
+r`Make a generator that yields the first 5 square numbers.`,
+r`
+function* idGen() {
+  let id = 1;
+  while (true) yield id++;
+}
+const g = idGen();
+console.log(g.next().value, g.next().value);
+
+const range = {
+  from: 1, to: 4,
+  [Symbol.iterator]() {
+    let c = this.from, t = this.to;
+    return { next: () => c <= t ? { value: c++, done: false } : { value: undefined, done: true } };
+  }
+};
+console.log([...range]);
+
+const logged = new Proxy({}, {
+  set(target, key, value) {
+    console.log("set", key, "=", value);
+    target[key] = value;
+    return true;
+  }
+});
+logged.x = 5;
+`,'',['What does <code>yield</code> do?',['Ends the program','Pauses the generator and hands out a value','Throws an error'],1,'The generator resumes from that point on the next call to <code>next()</code>.'])
+]},
+
+/* ---------------- TYPESCRIPT ---------------- */
+{id:'ts',name:'TypeScript',run:'ts',blurb:'JavaScript with types that catch bugs before you run. Code is converted to JavaScript here; type errors are not reported.',lessons:[
+L('ts1','b','Basic types',
+r`<p>TypeScript adds <strong>type annotations</strong> after a colon. A type tells you what a value can be. Your editor then catches mistakes such as passing text where a number is expected.</p><p>This page strips the types and runs the JavaScript. It does not check them, so use a local editor or the TypeScript Playground to see type errors.</p>`,
+r`Change <code>add(2, 3)</code> to <code>add("2", 3)</code>. A real compiler would reject that.`,
+r`
+let n: number = 5;
+const s: string = "hi";
+const list: number[] = [1, 2, 3];
+const pair: [string, number] = ["age", 30];     // tuple
+
+function add(a: number, b: number): number {
+  return a + b;
+}
+
+console.log(add(2, 3), s, n, list, pair);
+`,'',['What does <code>: number</code> after a parameter mean?',['It runs the function a number of times','The parameter must be a number','It converts the value'],1,'It is a compile-time promise. The annotation is erased in the output.']),
+L('ts2','b','Interfaces and type aliases',
+r`<p><code>interface</code> and <code>type</code> describe the shape of an object. A <code>?</code> marks an optional property. Shapes are structural: any object with the right properties fits.</p>`,
+r`Add an optional <code>age?: number</code> field.`,
+r`
+interface User {
+  id: number;
+  name: string;
+  email?: string;
+}
+
+type Point = { x: number; y: number };
+
+function show(u: User): string {
+  return u.id + ": " + u.name + (u.email ? " <" + u.email + ">" : "");
+}
+
+const u: User = { id: 1, name: "Ada" };
+const p: Point = { x: 3, y: 4 };
+console.log(show(u), show({ id: 2, name: "Linus", email: "l@x.org" }));
+console.log(Math.hypot(p.x, p.y));
+`,'',['What does a <code>?</code> after a property name do?',['Makes it optional','Makes it private','Makes it a number'],0,'An optional property may be missing, so its type includes <code>undefined</code>.']),
+L('ts3','i','Unions and narrowing',
+r`<p>A <strong>union</strong> <code>A | B</code> allows either type. Inside a check such as <code>typeof</code> or <code>in</code>, TypeScript <strong>narrows</strong> the type so you can use the right methods. A <strong>literal type</strong> restricts a value to specific constants.</p>`,
+r`Add <code>boolean</code> to the union and handle it.`,
+r`
+type Dir = "up" | "down" | "left" | "right";
+
+function format(v: string | number): string {
+  if (typeof v === "string") return v.toUpperCase();
+  return v.toFixed(2);
+}
+
+function move(d: Dir): string {
+  return "moving " + d;
+}
+
+console.log(format("abc"), format(3.14159));
+console.log(move("left"));
+
+type Cat = { meow(): void };
+type Dog = { bark(): void };
+function speak(pet: Cat | Dog) {
+  if ("meow" in pet) pet.meow(); else pet.bark();
+}
+speak({ bark: () => console.log("woof") });
+`,'',['What is narrowing?',['Making a file smaller','Refining a union type inside a check','Converting to a number'],1,'After <code>typeof v === "string"</code>, TypeScript knows <code>v</code> is a string in that branch.']),
+L('ts4','i','Generics',
+r`<p><strong>Generics</strong> let one function or class work with many types while keeping them linked. <code>T</code> is a placeholder: <code>first&lt;T&gt;(items: T[]): T</code> returns the same type it received.</p>`,
+r`Add a <code>peek()</code> method to <code>Stack</code>.`,
+r`
+function first<T>(items: T[]): T | undefined {
+  return items[0];
+}
+
+class Stack<T> {
+  private items: T[] = [];
+  push(x: T): void { this.items.push(x); }
+  pop(): T | undefined { return this.items.pop(); }
+  get size(): number { return this.items.length; }
+}
+
+console.log(first([10, 20]), first(["a", "b"]));
+
+const s = new Stack<number>();
+s.push(1); s.push(2);
+console.log(s.pop(), s.size);
+`,'',['What is <code>T</code> in <code>first&lt;T&gt;</code>?',['A type chosen by the caller','A keyword','A number'],0,'It is a type parameter filled in at each call, so the result type matches the input.']),
+L('ts5','a','Utility and mapped types',
+r`<p>Built-in helpers transform types: <code>Partial&lt;T&gt;</code> makes all fields optional, <code>Pick</code> keeps some, <code>Readonly</code> freezes, <code>Record&lt;K, V&gt;</code> builds a map type. You can write your own with a <strong>mapped type</strong> over <code>keyof T</code>.</p>`,
+r`Create <code>type Required2&lt;T&gt; = { [K in keyof T]-?: T[K] }</code>.`,
+r`
+interface Todo { title: string; done: boolean; due: number }
+
+const base: Todo = { title: "write", done: false, due: 1 };
+const patch: Partial<Todo> = { done: true };
+console.log({ ...base, ...patch });
+
+type TitleOnly = Pick<Todo, "title">;
+const t: TitleOnly = { title: "just a title" };
+console.log(t);
+
+const scores: Record<"a" | "b", number> = { a: 1, b: 2 };
+console.log(scores);
+
+type Opt<T> = { [K in keyof T]?: T[K] };   // your own Partial
+const o: Opt<Todo> = {};
+console.log(o);
+`,'',['What does <code>Partial&lt;T&gt;</code> do?',['Makes every property optional','Removes properties','Makes properties readonly'],0,'Every field gets a <code>?</code>, which suits update payloads.']),
+L('ts6','a','Discriminated unions and exhaustiveness',
+r`<p>Give each variant of a union a shared literal field (a <strong>tag</strong>). A <code>switch</code> on it narrows each case. Assigning the leftover value to <code>never</code> makes the compiler fail when you add a variant and forget to handle it.</p>`,
+r`Add a <code>"square"</code> shape and handle it.`,
+r`
+type Shape =
+  | { kind: "circle"; r: number }
+  | { kind: "rect"; w: number; h: number };
+
+function area(s: Shape): number {
+  switch (s.kind) {
+    case "circle": return Math.PI * s.r ** 2;
+    case "rect":   return s.w * s.h;
+    default: {
+      const unreachable: never = s;   // compile error if a case is missing
+      return unreachable;
+    }
+  }
+}
+
+console.log(area({ kind: "rect", w: 3, h: 4 }));
+console.log(area({ kind: "circle", r: 1 }).toFixed(3));
+`,'',['What is the point of assigning to <code>never</code> in the default case?',['It speeds up the code','The compiler flags unhandled variants','It deletes the value'],1,'If a new variant appears, it is no longer <code>never</code> there and the assignment fails to compile.'])
+]},
+
+/* ---------------- HTML & CSS ---------------- */
+{id:'ht',name:'HTML & CSS',run:'html',blurb:'The structure and style of every web page. Edit the code and see the page update live.',lessons:[
+L('ht1','b','Your first web page',
+r`<p><strong>HTML</strong> describes the content of a page with <strong>elements</strong> written as tags: <code>&lt;h1&gt;</code> is a heading, <code>&lt;p&gt;</code> a paragraph, <code>&lt;strong&gt;</code> bold. Most tags open and close. The <code>&lt;head&gt;</code> holds information about the page, the <code>&lt;body&gt;</code> holds what people see.</p>`,
+r`Add a second heading and another paragraph.`,
+r`
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My first page</title>
+</head>
+<body>
+  <h1>Hello, web!</h1>
+  <p>This is my <strong>first</strong> page. Edit me and press Run.</p>
+</body>
+</html>
+`,'',['Where does visible page content go?',['In the head','In the body','In the title'],1,'The body holds what appears in the browser window.']),
+L('ht2','b','Text, links, lists and structure',
+r`<p>Use <code>&lt;a href&gt;</code> for links and <code>&lt;ul&gt;</code>/<code>&lt;ol&gt;</code> with <code>&lt;li&gt;</code> for lists. <strong>Semantic</strong> tags such as <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;article&gt;</code> and <code>&lt;footer&gt;</code> tell browsers, search engines and screen readers what each part is.</p>`,
+r`Turn the unordered list into a numbered list.`,
+r`
+<main>
+  <h1>My reading list</h1>
+  <p>Books I plan to read, from <a href="https://example.com">this site</a>.</p>
+  <ul>
+    <li>The Pragmatic Programmer</li>
+    <li>Structure and Interpretation of Computer Programs</li>
+  </ul>
+  <article>
+    <header><h2>Why semantic HTML?</h2></header>
+    <p>Screen readers and search engines understand <em>structure</em>.</p>
+  </article>
+</main>
+`,'',['Which tag makes an unordered (bulleted) list?',['&lt;ol&gt;','&lt;ul&gt;','&lt;li&gt;'],1,'<code>&lt;ul&gt;</code> is unordered, <code>&lt;ol&gt;</code> is ordered, and <code>&lt;li&gt;</code> is one item in either.']),
+L('ht3','b','Forms and input',
+r`<p>Forms collect input. Every field needs a <code>&lt;label&gt;</code> linked by <code>for</code> and <code>id</code>, which also makes the label clickable. The <code>required</code> attribute adds free validation.</p>`,
+r`Add an email field with <code>type="email"</code>.`,
+r`
+<form onsubmit="event.preventDefault(); document.getElementById('msg').textContent = 'Hi, ' + document.getElementById('name').value + '!'">
+  <label for="name">Your name</label><br>
+  <input id="name" required placeholder="Ada"><br><br>
+  <label for="lvl">Level</label><br>
+  <select id="lvl">
+    <option>Beginner</option>
+    <option>Advanced</option>
+  </select><br><br>
+  <label><input type="checkbox"> Send me tips</label><br><br>
+  <button>Greet me</button>
+</form>
+<p id="msg"></p>
+`,'',['Why link a label to an input with <code>for</code> and <code>id</code>?',['It is required for the page to load','Clicking the label focuses the field and screen readers announce it','It makes the input bigger'],1,'Labels are a core accessibility feature and a bigger click target.']),
+L('ht4','i','CSS selectors and the box model',
+r`<p><strong>CSS</strong> styles elements. A rule is <code>selector { property: value; }</code>. Select by tag (<code>p</code>), class (<code>.card</code>) or id (<code>#main</code>). Every element is a box: <strong>content</strong>, then <strong>padding</strong>, then <strong>border</strong>, then <strong>margin</strong>.</p>`,
+r`Change the card's padding and the border radius.`,
+r`
+<style>
+  body { font-family: system-ui, sans-serif; background: #f4f6f9; padding: 24px; }
+  .card { background: white; border: 2px solid #2f5bea; border-radius: 12px; padding: 20px; max-width: 320px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 8px; color: #2f5bea; }
+  .card.warn { border-color: #c0392b; }
+  .card.warn h2 { color: #c0392b; }
+  * { box-sizing: border-box; }
+</style>
+<div class="card"><h2>Box one</h2><p>Padding sits inside the border.</p></div>
+<div class="card warn"><h2>Box two</h2><p>Two classes, two looks.</p></div>
+`,'',['Which order is the box model, from inside to outside?',['margin, border, padding, content','content, padding, border, margin','padding, content, margin, border'],1,'Content is surrounded by padding, then the border, then the margin.']),
+L('ht5','i','Layout with Flexbox and Grid',
+r`<p><strong>Flexbox</strong> lays items out along one direction: use <code>display: flex</code>, <code>gap</code>, <code>justify-content</code> and <code>align-items</code>. <strong>Grid</strong> handles rows and columns together: <code>grid-template-columns: repeat(auto-fill, minmax(120px, 1fr))</code> makes a layout that adapts without media queries.</p>`,
+r`Change the grid to always show 2 columns.`,
+r`
+<style>
+  body { font-family: system-ui, sans-serif; padding: 16px; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #10161f; color: white; padding: 10px 14px; border-radius: 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin-top: 16px; }
+  .grid div { background: #e9eefc; border-radius: 8px; padding: 22px 0; text-align: center; }
+</style>
+<div class="bar"><strong>Logo</strong><span>Menu</span></div>
+<div class="grid"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div></div>
+`,'',['Which CSS makes a one-dimensional row of items with spacing?',['display: flex; gap: 12px','position: fixed','float: left'],0,'Flexbox with <code>gap</code> is the modern way to space items in a row or column.']),
+L('ht6','a','Responsive design and the DOM',
+r`<p>A <strong>media query</strong> changes styles at certain widths. JavaScript reaches the page through the <strong>DOM</strong>: select an element, then listen for events and update it. Together they make pages that adapt and respond.</p>`,
+r`Change the breakpoint, then add a reset button.`,
+r`
+<style>
+  body { font-family: system-ui, sans-serif; padding: 16px; }
+  .row { display: flex; gap: 12px; align-items: center; }
+  button { padding: 10px 16px; border: 0; border-radius: 8px; background: #2f5bea; color: white; font-size: 16px; }
+  #count { font-size: 40px; font-weight: 700; min-width: 2ch; }
+  @media (max-width: 400px) { .row { flex-direction: column; align-items: flex-start; } }
+</style>
+<div class="row"><span id="count">0</span><button id="add">Add one</button></div>
+<script>
+  const count = document.getElementById("count");
+  let n = 0;
+  document.getElementById("add").addEventListener("click", () => {
+    n++;
+    count.textContent = n;
+  });
+<~/script>
+`,'',['How does JavaScript react to a click?',['By editing the CSS file','By adding an event listener to the element','By reloading the page'],1,'<code>addEventListener("click", fn)</code> runs <code>fn</code> every time the click happens.'])
+]},
+
+/* ---------------- JAVA ---------------- */
+{id:'jv',name:'Java',run:null,how:'Install a JDK (21 or newer). Save as <code>Main.java</code>, then run <code>javac Main.java &amp;&amp; java Main</code>.',blurb:'Typed, object-oriented and everywhere in enterprise software and Android. Read the code, predict the output, then reveal it.',lessons:[
+L('jv1','b','Hello, Java',
+r`<p>Every Java program lives in a class. The JVM starts at <code>public static void main(String[] args)</code>. <code>System.out.println</code> prints a line. Java is <strong>compiled</strong> to bytecode, then run by the Java Virtual Machine.</p>`,
+r`Predict the output before you reveal it.`,
+r`
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello, world!");
+    }
+}
+`,r`
+Hello, world!
+`,['What starts a Java program?',['The first line of the file','The <code>main</code> method','The class name'],1,'The JVM looks for <code>public static void main(String[] args)</code>.']),
+L('jv2','b','Types and variables',
+r`<p>Java is <strong>statically typed</strong>: every variable has a type known at compile time. Primitives are <code>int</code>, <code>double</code>, <code>boolean</code>, <code>char</code>; <code>String</code> is a class. Dividing two ints drops the fraction. <code>var</code> lets the compiler infer the type.</p>`,
+r`Why is the second line 3 but the third 3.5?`,
+r`
+public class Main {
+    public static void main(String[] args) {
+        int age = 36;
+        double h = 1.75;
+        String name = "Ada";
+        var count = 10;
+
+        System.out.println(name + " is " + age);
+        System.out.println(7 / 2);
+        System.out.println(7 / 2.0);
+        System.out.println((int) 3.99);
+        System.out.printf(java.util.Locale.ROOT, "%.2f%n", h);
+    }
+}
+`,r`
+Ada is 36
+3
+3.5
+3
+1.75
+`,['What is <code>7 / 2</code> in Java when both are ints?',['3.5','3','4'],1,'Integer division discards the remainder. Make one operand a double to keep the fraction.']),
+L('jv3','b','Control flow and arrays',
+r`<p>Arrays have a fixed length: <code>int[] a = {1, 2, 3}</code>. Use a classic <code>for</code> loop with an index, or the enhanced <code>for (int n : a)</code>. A <strong>switch expression</strong> with <code>-&gt;</code> returns a value.</p>`,
+r`Predict which numbers are reported as odd.`,
+r`
+public class Main {
+    public static void main(String[] args) {
+        int[] nums = {4, 8, 15, 16, 23, 42};
+        int sum = 0;
+        for (int n : nums) sum += n;
+        System.out.println("Sum: " + sum);
+
+        for (int i = 0; i < nums.length; i++) {
+            if (nums[i] % 2 == 1) {
+                System.out.println(nums[i] + " is odd");
+            }
+        }
+
+        String day = switch (3) {
+            case 1 -> "Mon";
+            case 2 -> "Tue";
+            case 3 -> "Wed";
+            default -> "?";
+        };
+        System.out.println(day);
+    }
+}
+`,r`
+Sum: 108
+15 is odd
+23 is odd
+Wed
+`,['How do you get an array\'s length?',['<code>nums.length()</code>','<code>nums.length</code>','<code>nums.size</code>'],1,'Arrays have a <code>length</code> field. Strings and lists use methods.']),
+L('jv4','i','Classes, inheritance and polymorphism',
+r`<p>A class defines fields and methods. <code>extends</code> inherits, <code>@Override</code> replaces a method. With <strong>polymorphism</strong>, a variable of the parent type can hold a child object and the child's method runs.</p>`,
+r`Which <code>sound()</code> runs for each item in the array?`,
+r`
+class Animal {
+    protected String name;
+    Animal(String name) { this.name = name; }
+    String sound() { return "..."; }
+}
+
+class Dog extends Animal {
+    Dog(String name) { super(name); }
+    @Override
+    String sound() { return "Woof"; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Animal[] zoo = { new Animal("Generic"), new Dog("Rex") };
+        for (Animal a : zoo) {
+            System.out.println(a.name + ": " + a.sound());
+        }
+    }
+}
+`,r`
+Generic: ...
+Rex: Woof
+`,['What decides which <code>sound()</code> runs?',['The variable\'s declared type','The actual object type at runtime','The order of the classes in the file'],1,'Java uses dynamic dispatch: the real object decides.']),
+L('jv5','i','Collections, records and streams',
+r`<p>The collections framework provides <code>List</code>, <code>Map</code> and <code>Set</code>. A <strong>record</strong> is a compact immutable data class. <strong>Streams</strong> process collections in a pipeline: <code>filter</code>, <code>map</code>, <code>collect</code>.</p>`,
+r`Predict the printed record format.`,
+r`
+import java.util.*;
+import java.util.stream.*;
+
+record Person(String name, int age) {}
+
+public class Main {
+    public static void main(String[] args) {
+        List<Person> ps = List.of(
+            new Person("Ada", 36),
+            new Person("Linus", 28),
+            new Person("Grace", 45));
+
+        List<String> names = ps.stream()
+            .filter(p -> p.age() > 30)
+            .map(Person::name)
+            .collect(Collectors.toList());
+        System.out.println(names);
+
+        Map<String, Integer> m = new HashMap<>();
+        m.put("a", 1);
+        m.merge("a", 5, Integer::sum);
+        System.out.println(m);
+
+        System.out.println(ps.get(0));
+    }
+}
+`,r`
+[Ada, Grace]
+{a=6}
+Person[name=Ada, age=36]
+`,['What is a <code>record</code>?',['A mutable class with setters','A compact immutable data carrier','A kind of array'],1,'The compiler generates the constructor, accessors, <code>equals</code>, <code>hashCode</code> and <code>toString</code>.']),
+L('jv6','a','Generics and concurrency',
+r`<p><strong>Generics</strong> with bounds, such as <code>T extends Comparable&lt;T&gt;</code>, write one algorithm for many types. An <code>ExecutorService</code> runs tasks on a thread pool; a <code>Future</code> holds a result that arrives later.</p>`,
+r`Why does the same method work for ints and strings?`,
+r`
+import java.util.*;
+import java.util.concurrent.*;
+
+public class Main {
+    static <T extends Comparable<T>> T max(List<T> items) {
+        T best = items.get(0);
+        for (T x : items) if (x.compareTo(best) > 0) best = x;
+        return best;
+    }
+
+    public static void main(String[] args) throws Exception {
+        System.out.println(max(List.of(3, 9, 4)));
+        System.out.println(max(List.of("pear", "apple")));
+
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        Future<Integer> f = pool.submit(() -> 6 * 7);
+        System.out.println(f.get());
+        pool.shutdown();
+    }
+}
+`,r`
+9
+pear
+42
+`,['What does <code>f.get()</code> do?',['Starts the task','Waits for and returns the task\'s result','Cancels the task'],1,'<code>get()</code> blocks until the computation completes, then returns its value.'])
+]},
+
+/* ---------------- C ---------------- */
+{id:'c',name:'C',run:null,how:'Install gcc or clang. Save as <code>main.c</code>, then run <code>gcc main.c -o main &amp;&amp; ./main</code>.',blurb:'Small, fast and close to the hardware. Learn how memory really works. Read the code, predict the output, then reveal it.',lessons:[
+L('c1','b','Hello, C',
+r`<p>C programs start in <code>main</code>. <code>#include &lt;stdio.h&gt;</code> brings in <code>printf</code>. <code>\n</code> is a newline. Returning 0 tells the operating system it all went fine. C is <strong>compiled</strong> straight to machine code.</p>`,
+r`Predict the output.`,
+r`
+#include <stdio.h>
+
+int main(void) {
+    printf("Hello, world!\n");
+    return 0;
+}
+`,r`
+Hello, world!
+`,['What does <code>return 0</code> from main mean?',['The program failed','The program succeeded','Nothing'],1,'By convention, 0 is success and any other value signals an error.']),
+L('c2','b','Types and printf',
+r`<p>C has <code>int</code>, <code>double</code>, <code>char</code> and more. <code>printf</code> uses format codes: <code>%d</code> int, <code>%f</code> double, <code>%c</code> char, <code>%s</code> string, <code>%zu</code> size. <code>sizeof</code> gives a type's size in bytes. Sizes depend on the platform; the ones below are typical.</p>`,
+r`Why is the third line 3.500000?`,
+r`
+#include <stdio.h>
+
+int main(void) {
+    int age = 36;
+    double pi = 3.14159;
+    char grade = 'A';
+
+    printf("%d %.2f %c\n", age, pi, grade);
+    printf("%d\n", 7 / 2);
+    printf("%f\n", 7 / 2.0);
+    printf("%zu %zu\n", sizeof(int), sizeof(double));
+    return 0;
+}
+`,r`
+36 3.14 A
+3
+3.500000
+4 8
+`,['Which format code prints a <code>double</code>?',['%d','%f','%c'],1,'<code>%f</code> is for floating-point values; <code>%.2f</code> limits it to 2 decimals.']),
+L('c3','b','Control flow and loops',
+r`<p><code>if</code>, <code>else</code>, <code>for</code>, <code>while</code> and <code>do…while</code> work like in most languages. Conditions are integers: 0 is false, anything else is true. <code>%</code> gives the remainder.</p>`,
+r`What replaces 3 in the output?`,
+r`
+#include <stdio.h>
+
+int main(void) {
+    for (int i = 1; i <= 5; i++) {
+        if (i % 3 == 0) {
+            puts("Fizz");
+        } else {
+            printf("%d\n", i);
+        }
+    }
+
+    int n = 3;
+    do {
+        printf("n=%d\n", n);
+        n--;
+    } while (n > 0);
+    return 0;
+}
+`,r`
+1
+2
+Fizz
+4
+5
+n=3
+n=2
+n=1
+`,['What makes a <code>do…while</code> loop different from <code>while</code>?',['It runs the body at least once','It never ends','It has no condition'],0,'The condition is checked after the body, so the body always runs once.']),
+L('c4','i','Arrays and strings',
+r`<p>An array is a block of same-typed items with no length stored. A <strong>string</strong> is a <code>char</code> array that ends with a zero byte <code>'\0'</code>. <code>strlen</code> counts characters up to that terminator.</p>`,
+r`Predict the three lines.`,
+r`
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    int a[5] = {5, 3, 8, 1, 9};
+    int max = a[0];
+    for (int i = 1; i < 5; i++) {
+        if (a[i] > max) max = a[i];
+    }
+    printf("max=%d\n", max);
+
+    char s[] = "hello";
+    printf("%s has %zu chars\n", s, strlen(s));
+    s[0] = 'H';
+    printf("%s\n", s);
+    return 0;
+}
+`,r`
+max=9
+hello has 5 chars
+Hello
+`,['How does C know where a string ends?',['A stored length','A terminating <code>\'\\0\'</code> byte','A newline'],1,'The zero byte marks the end, so a 5-letter string needs 6 bytes.']),
+L('c5','i','Pointers',
+r`<p>A <strong>pointer</strong> holds a memory address. <code>&amp;x</code> is the address of x; <code>*p</code> follows the pointer to the value. Passing a pointer lets a function change the caller's variable. An array name acts like a pointer to its first element.</p>`,
+r`Draw boxes for a, b, x and p on paper, then predict.`,
+r`
+#include <stdio.h>
+
+void swap(int *a, int *b) {
+    int tmp = *a;
+    *a = *b;
+    *b = tmp;
+}
+
+int main(void) {
+    int x = 10;
+    int *p = &x;
+    *p = 20;
+    printf("%d\n", x);
+
+    int a = 1, b = 2;
+    swap(&a, &b);
+    printf("%d %d\n", a, b);
+
+    int arr[3] = {1, 2, 3};
+    int *q = arr;
+    printf("%d %d\n", *q, *(q + 2));
+    return 0;
+}
+`,r`
+20
+2 1
+1 3
+`,['What does <code>*p = 20</code> do when <code>p = &amp;x</code>?',['Changes p','Changes x','Declares a new variable'],1,'Dereferencing writes through the address, so x becomes 20.']),
+L('c6','a','Heap memory and structs',
+r`<p>A <code>struct</code> groups fields. <code>malloc</code> reserves memory on the <strong>heap</strong> that lives until you <code>free</code> it. Forgetting to free causes a leak; using memory after freeing is undefined behavior. Always match every <code>malloc</code> with one <code>free</code>.</p>`,
+r`Why must <code>arr</code> be freed but <code>p</code> need not be?`,
+r`
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Point { int x, y; };
+
+int main(void) {
+    int *arr = malloc(3 * sizeof *arr);
+    if (!arr) return 1;
+    for (int i = 0; i < 3; i++) arr[i] = i * i;
+    for (int i = 0; i < 3; i++) printf("%d ", arr[i]);
+    printf("\n");
+    free(arr);
+
+    struct Point p = {3, 4};
+    printf("%d\n", p.x * p.x + p.y * p.y);
+    return 0;
+}
+`,r`
+0 1 4
+25
+`,['What happens if you never call <code>free</code> on malloc\'d memory?',['The compiler complains','A memory leak','The memory frees itself instantly'],1,'The memory stays reserved until the program exits, which can exhaust memory in long-running programs.'])
+]},
+
+/* ---------------- C++ ---------------- */
+{id:'cp',name:'C++',run:null,how:'Install g++ or clang++. Save as <code>main.cpp</code>, then run <code>g++ -std=c++20 main.cpp -o main &amp;&amp; ./main</code>.',blurb:'C with classes, templates and a huge standard library. Powers games, browsers and finance. Read, predict, reveal.',lessons:[
+L('cp1','b','Hello, C++',
+r`<p>C++ includes headers with <code>#include</code>. <code>std::cout</code> prints with the <code>&lt;&lt;</code> operator. In <code>main</code>, you may leave out <code>return 0</code>.</p>`,
+r`Predict the output.`,
+r`
+#include <iostream>
+
+int main() {
+    std::cout << "Hello, world!\n";
+}
+`,r`
+Hello, world!
+`,['What does <code>std::</code> in front of <code>cout</code> mean?',['It is in the standard library namespace','It is a comment','It is a pointer'],0,'Namespaces avoid name clashes. <code>std</code> holds the standard library.']),
+L('cp2','b','Strings and vectors',
+r`<p><code>std::string</code> is a safe, resizable string. <code>std::vector</code> is a resizable array. Include <code>&lt;algorithm&gt;</code> for helpers such as <code>sort</code>. Prefer these over raw arrays.</p>`,
+r`Predict the two lines.`,
+r`
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+
+int main() {
+    std::vector<int> v = {5, 2, 9};
+    v.push_back(1);
+    std::sort(v.begin(), v.end());
+    for (int n : v) std::cout << n << ' ';
+    std::cout << '\n';
+
+    std::string s = "C++";
+    s += " rocks";
+    std::cout << s << " " << s.size() << "\n";
+}
+`,r`
+1 2 5 9
+C++ rocks 9
+`,['Why prefer <code>std::vector</code> to a raw array?',['It grows and manages its own memory','It is always faster','Raw arrays do not exist'],0,'A vector frees its memory automatically and can change size.']),
+L('cp3','i','Classes and virtual functions',
+r`<p>A class has <code>public</code> and <code>private</code> parts. A <strong>constructor</strong> sets it up. A <code>virtual</code> function lets a derived class's version run through a base reference.</p>`,
+r`Predict the area and the sound.`,
+r`
+#include <iostream>
+
+class Rect {
+public:
+    Rect(double w, double h) : w_(w), h_(h) {}
+    double area() const { return w_ * h_; }
+private:
+    double w_, h_;
+};
+
+class Animal {
+public:
+    virtual void speak() const { std::cout << "...\n"; }
+    virtual ~Animal() = default;
+};
+class Dog : public Animal {
+public:
+    void speak() const override { std::cout << "Woof\n"; }
+};
+
+void intro(const Animal& a) { a.speak(); }
+
+int main() {
+    Rect r(3, 4);
+    std::cout << r.area() << "\n";
+    intro(Dog());
+}
+`,r`
+12
+Woof
+`,['What does <code>virtual</code> enable?',['Faster calls','Calling the derived version through a base reference','Hiding a function'],1,'Without <code>virtual</code>, the base version would run.']),
+L('cp4','i','References, RAII and smart pointers',
+r`<p>A <strong>reference</strong> (<code>int&amp;</code>) is an alias for another variable. <strong>RAII</strong> means resources are released automatically when an object goes out of scope. <code>std::unique_ptr</code> owns one object; <code>std::shared_ptr</code> shares ownership with a count. Modern C++ rarely needs a raw <code>new</code> or <code>delete</code>.</p>`,
+r`Note when "destroyed" prints.`,
+r`
+#include <iostream>
+#include <memory>
+
+void inc(int& x) { ++x; }
+
+struct Noisy {
+    Noisy()  { std::cout << "made\n"; }
+    ~Noisy() { std::cout << "destroyed\n"; }
+};
+
+int main() {
+    int n = 1;
+    inc(n);
+    std::cout << n << "\n";
+
+    {
+        auto p = std::make_unique<Noisy>();
+        std::cout << "using\n";
+    }
+    std::cout << "after\n";
+
+    auto a = std::make_shared<int>(5);
+    auto b = a;
+    std::cout << a.use_count() << "\n";
+}
+`,r`
+2
+made
+using
+destroyed
+after
+2
+`,['When is the <code>Noisy</code> object destroyed?',['At program exit','When the closing brace of its scope is reached','Never'],1,'The unique_ptr\'s destructor runs at the end of the block, and it deletes the object.']),
+L('cp5','a','Templates and the STL algorithms',
+r`<p><strong>Templates</strong> generate code for any type at compile time. The STL pairs containers with algorithms such as <code>count_if</code> and <code>accumulate</code>, and <strong>lambdas</strong> give them quick custom behavior.</p>`,
+r`Predict all three lines.`,
+r`
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <numeric>
+
+template <typename T>
+T maxOf(T a, T b) { return a > b ? a : b; }
+
+int main() {
+    std::cout << maxOf(3, 7) << " " << maxOf(2.5, 1.5) << "\n";
+
+    std::vector<int> v = {1, 2, 3, 4, 5, 6};
+    auto evens = std::count_if(v.begin(), v.end(), [](int n) { return n % 2 == 0; });
+    std::cout << evens << "\n";
+    std::cout << std::accumulate(v.begin(), v.end(), 0) << "\n";
+}
+`,r`
+7 2.5
+3
+21
+`,['When is a template turned into real code?',['At compile time, for each type used','At runtime','Never'],0,'The compiler instantiates a version for every type you use, so there is no runtime cost.']),
+L('cp6','a','Move semantics and lambda captures',
+r`<p><code>std::move</code> turns an object into something that can be <em>moved</em> from: its guts are transferred instead of copied. A moved-from object stays valid but its contents are unspecified, so do not rely on them. Lambdas capture variables by value <code>[x]</code> or by reference <code>[&amp;]</code>.</p>`,
+r`Why capture <code>total</code> by reference?`,
+r`
+#include <iostream>
+#include <string>
+#include <vector>
+#include <algorithm>
+
+int main() {
+    int factor = 3;
+    auto times = [factor](int x) { return x * factor; };
+    std::cout << times(5) << "\n";
+
+    int total = 0;
+    std::vector<int> v = {1, 2, 3};
+    std::for_each(v.begin(), v.end(), [&](int x) { total += x; });
+    std::cout << total << "\n";
+
+    std::string a = "hello";
+    std::vector<std::string> names;
+    names.push_back(std::move(a));
+    std::cout << names[0] << "\n";
+}
+`,r`
+15
+6
+hello
+`,['Why is it risky to read a variable after <code>std::move</code>?',['It was deleted from memory','Its value is unspecified','It becomes a pointer'],1,'The object is valid but may be empty or unchanged. Assign a new value before using it.'])
+]},
+
+/* ---------------- C# ---------------- */
+{id:'cs',name:'C#',run:null,how:'Install the .NET 8 SDK. Run <code>dotnet new console -o app</code>, replace <code>Program.cs</code> with the code, then <code>dotnet run</code>. Output assumes an English locale.',blurb:'Modern, productive and strongly typed. Used for games in Unity, web backends and Windows apps. Read, predict, reveal.',lessons:[
+L('cs1','b','Hello, C#',
+r`<p>Modern C# supports <strong>top-level statements</strong>: a single file can be a whole program with no class or <code>Main</code> method. <code>Console.WriteLine</code> prints a line. C# compiles to intermediate code that the .NET runtime executes.</p>`,
+r`Predict the output.`,
+r`
+Console.WriteLine("Hello, world!");
+Console.WriteLine(2 + 3);
+`,r`
+Hello, world!
+5
+`,['What are top-level statements?',['Code outside any class that runs as the program','A kind of loop','Comments'],0,'They remove the ceremony of a <code>Main</code> method for small programs.']),
+L('cs2','b','Types and string interpolation',
+r`<p>C# is statically typed. <code>var</code> infers the type. <strong>Interpolated strings</strong> start with <code>$</code> and embed values in braces, with format codes like <code>{x:F2}</code> for two decimals. Integer division drops the fraction.</p>`,
+r`Predict all four lines.`,
+r`
+int age = 36;
+double h = 1.75;
+string name = "Ada";
+var ok = true;
+
+Console.WriteLine($"{name} is {age}");
+Console.WriteLine(7 / 2);
+Console.WriteLine(7 / 2.0);
+Console.WriteLine($"{h:F2} {10 / 3.0:F3}");
+`,r`
+Ada is 36
+3
+3.5
+1.75 3.333
+`,['What does the <code>$</code> before a string do?',['Makes it a currency','Enables <code>{}</code> interpolation','Makes it constant'],1,'Expressions inside braces are evaluated and inserted.']),
+L('cs3','i','Collections and LINQ',
+r`<p><code>List&lt;T&gt;</code> and <code>Dictionary&lt;K,V&gt;</code> are the workhorses. <strong>LINQ</strong> queries any collection with <code>Where</code>, <code>Select</code>, <code>OrderBy</code>, <code>Sum</code> and more.</p>`,
+r`Predict the three outputs.`,
+r`
+using System.Linq;
+
+var nums = new List<int> { 5, 3, 8, 1 };
+Console.WriteLine(string.Join(", ", nums.Where(n => n > 2).OrderBy(n => n)));
+Console.WriteLine(nums.Sum());
+
+var ages = new Dictionary<string, int> { ["Ada"] = 36 };
+ages["Linus"] = 28;
+foreach (var (name, age) in ages)
+    Console.WriteLine($"{name}: {age}");
+`,r`
+3, 5, 8
+17
+Ada: 36
+Linus: 28
+`,['What does <code>Where</code> do?',['Sorts the items','Keeps the items that match a condition','Adds the items'],1,'It filters a sequence, like <code>filter</code> in other languages.']),
+L('cs4','i','Classes, properties and records',
+r`<p>A <strong>property</strong> wraps a field with <code>get</code>/<code>set</code>; <code>init</code> allows setting only at creation. A <strong>record</strong> is an immutable data type with value equality, and <code>with</code> makes a modified copy. Type declarations go after top-level statements.</p>`,
+r`Why is <code>p == new Point(1, 2)</code> true?`,
+r`
+var x = new Person { Name = "Ada", Age = 36 };
+Console.WriteLine($"{x.Name} {x.Age}");
+
+var p = new Point(1, 2);
+var q = p with { X = 5 };
+Console.WriteLine(q);
+Console.WriteLine(p == new Point(1, 2));
+
+class Person
+{
+    public string Name { get; init; } = "";
+    public int Age { get; set; }
+}
+
+record Point(int X, int Y);
+`,r`
+Ada 36
+Point { X = 5, Y = 2 }
+True
+`,['How are two records compared with <code>==</code>?',['By memory address','By the values of their fields','They cannot be compared'],1,'Records have value equality: same field values means equal.']),
+L('cs5','a','async and await',
+r`<p><code>async</code> methods return a <code>Task</code>. <code>await</code> frees the thread while waiting, then continues. <code>Task.WhenAll</code> waits for several tasks at once. Top-level code can use <code>await</code> directly.</p>`,
+r`Predict the order.`,
+r`
+Console.WriteLine("start");
+int r = await ComputeAsync();
+Console.WriteLine(r);
+
+var results = await Task.WhenAll(Task.Run(() => 1), Task.Run(() => 2));
+Console.WriteLine(string.Join(",", results));
+
+async Task<int> ComputeAsync()
+{
+    await Task.Delay(100);
+    return 42;
+}
+`,r`
+start
+42
+1,2
+`,['What does <code>await</code> do while waiting for a task?',['Blocks the thread','Frees the thread to do other work','Cancels the task'],1,'The method resumes when the task completes, without holding a thread idle.']),
+L('cs6','a','Pattern matching and nullable types',
+r`<p>A <strong>switch expression</strong> matches types, values and conditions (<code>when</code>). With nullable reference types, <code>string?</code> says "may be null". <code>?.</code> stops safely at null and <code>??</code> supplies a fallback.</p>`,
+r`Which arm matches each input?`,
+r`
+string Describe(object? o) => o switch
+{
+    int n when n > 0 => "positive int",
+    int              => "other int",
+    string s         => $"string of length {s.Length}",
+    null             => "null",
+    _                => "something else"
+};
+
+Console.WriteLine(Describe(5));
+Console.WriteLine(Describe(-1));
+Console.WriteLine(Describe("hey"));
+Console.WriteLine(Describe(null));
+Console.WriteLine(Describe(2.5));
+
+string? maybe = null;
+Console.WriteLine(maybe?.Length ?? -1);
+`,r`
+positive int
+other int
+string of length 3
+null
+something else
+-1
+`,['What does <code>maybe?.Length ?? -1</code> return when <code>maybe</code> is null?',['It throws an exception','-1','0'],1,'<code>?.</code> yields null instead of throwing, and <code>??</code> replaces null with -1.'])
+]},
+
+/* ---------------- ASSEMBLY ---------------- */
+{id:'as',name:'Assembly',run:null,how:'On 64-bit Linux, install <code>nasm</code>. Save as <code>prog.asm</code>, then run <code>nasm -felf64 prog.asm &amp;&amp; ld prog.o -o prog &amp;&amp; ./prog; echo $?</code>. The echo shows the exit code.',blurb:'x86-64 assembly for Linux. See exactly what the CPU does. These programs print their answer as the exit code.',lessons:[
+L('as1','b','Registers and your first program',
+r`<p>A CPU works on tiny, fast storage slots called <strong>registers</strong>. On x86-64 they are named <code>rax</code>, <code>rbx</code>, <code>rcx</code>, <code>rdx</code>, <code>rdi</code>, <code>rsi</code> and more. <code>mov a, b</code> copies b into a. <code>add a, b</code> does a = a + b.</p><p>To end the program, ask Linux with a <strong>system call</strong>: put 60 (exit) in <code>rax</code>, the exit code in <code>rdi</code>, then run <code>syscall</code>. The shell shows the code with <code>echo $?</code>.</p>`,
+r`What exit code will the shell show?`,
+r`
+section .text
+global _start
+
+_start:
+    mov rax, 5        ; rax = 5
+    mov rbx, 2        ; rbx = 2
+    add rax, rbx      ; rax = 7
+    mov rdi, rax      ; exit code goes in rdi
+    mov rax, 60       ; syscall number 60 = exit
+    syscall
+`,r`
+Exit code: 7
+`,['What does <code>mov rax, 5</code> do?',['Adds 5 to rax','Puts 5 into rax','Prints 5'],1,'<code>mov</code> copies a value into the destination. It does not add.']),
+L('as2','b','Hello, world with system calls',
+r`<p>To print, call the <code>write</code> system call (number 1): <code>rdi</code> is the file descriptor (1 = standard output), <code>rsi</code> is the address of the text, <code>rdx</code> is its length. Text lives in the <code>.data</code> section. <code>$ - msg</code> is the distance from <code>msg</code> to here, which is the length.</p>`,
+r`Change the message and keep the length automatic.`,
+r`
+section .data
+msg db "Hello, world!", 10      ; 10 is the newline character
+len equ $ - msg
+
+section .text
+global _start
+
+_start:
+    mov rax, 1        ; sys_write
+    mov rdi, 1        ; stdout
+    mov rsi, msg      ; address of the text
+    mov rdx, len      ; number of bytes
+    syscall
+
+    mov rax, 60       ; sys_exit
+    mov rdi, 0        ; exit code 0
+    syscall
+`,r`
+Hello, world!
+(exit code 0)
+`,['In <code>write</code>, what does <code>rdx</code> hold?',['The address of the text','The number of bytes to write','The file descriptor'],1,'<code>rsi</code> points at the text and <code>rdx</code> says how many bytes to send.']),
+L('as3','i','Arithmetic, division and flags',
+r`<p><code>sub</code>, <code>imul</code>, <code>inc</code> and <code>dec</code> work as expected. <code>div</code> is special: it divides <code>rdx:rax</code> by its operand, so set <code>rdx</code> to 0 first. The <strong>quotient</strong> lands in <code>rax</code> and the <strong>remainder</strong> in <code>rdx</code>. Many instructions also set <strong>flags</strong>, such as the zero flag, which jumps can test.</p>`,
+r`100 divided by 7: what are the quotient and remainder?`,
+r`
+section .text
+global _start
+
+_start:
+    mov rax, 100
+    xor rdx, rdx      ; rdx = 0 (xor with itself clears it)
+    mov rbx, 7
+    div rbx           ; rax = 14, rdx = 2
+    mov rdi, rdx      ; exit with the remainder
+    mov rax, 60
+    syscall
+`,r`
+Exit code: 2   (rax holds the quotient 14)
+`,['Where does <code>div rbx</code> leave the remainder?',['rax','rdx','rbx'],1,'The quotient goes to <code>rax</code> and the remainder to <code>rdx</code>.']),
+L('as4','i','Loops and jumps',
+r`<p>Assembly has no <code>for</code> or <code>if</code>. You build them from <strong>labels</strong> and <strong>jumps</strong>. <code>cmp a, b</code> sets flags; <code>je</code>, <code>jne</code>, <code>jl</code>, <code>jg</code> jump based on them. <code>dec</code> sets the zero flag, so <code>jnz</code> (jump if not zero) closes a countdown loop.</p>`,
+r`Trace rcx and rdi through the first two loop passes.`,
+r`
+section .text
+global _start
+
+_start:
+    mov rcx, 5        ; counter
+    xor rdi, rdi      ; sum = 0
+.loop:
+    add rdi, rcx      ; sum += counter
+    dec rcx
+    jnz .loop         ; repeat while rcx != 0
+
+    mov rax, 60       ; exit(sum)
+    syscall
+`,r`
+Exit code: 15   (5 + 4 + 3 + 2 + 1)
+`,['What does <code>jnz</code> test?',['That the zero flag is not set','That rax is negative','That the stack is empty'],0,'It jumps when the last result was not zero.']),
+L('as5','a','The stack and function calls',
+r`<p>The <strong>stack</strong> holds return addresses and temporary values. <code>call f</code> pushes the return address and jumps; <code>ret</code> pops it and goes back. On Linux x86-64 the <strong>System V calling convention</strong> passes the first arguments in <code>rdi</code>, <code>rsi</code>, <code>rdx</code>, <code>rcx</code> and returns the result in <code>rax</code>.</p>`,
+r`Change the arguments to 5 and 9.`,
+r`
+section .text
+global _start
+
+_start:
+    mov rdi, 6        ; first argument
+    mov rsi, 7        ; second argument
+    call multiply
+    mov rdi, rax      ; exit code = result
+    mov rax, 60
+    syscall
+
+multiply:
+    mov rax, rdi
+    imul rax, rsi     ; rax = rdi * rsi
+    ret
+`,r`
+Exit code: 42
+`,['Where does a function return its result by convention?',['rdi','rax','On the stack only'],1,'Integer results come back in <code>rax</code>.']),
+L('as6','a','Memory and arrays',
+r`<p>Square brackets read memory: <code>[nums]</code> is the value stored at address <code>nums</code>. Addresses can combine a base, an index and a scale: <code>[nums + rcx*8]</code> reaches the rcx-th element of an array of 8-byte values (<code>dq</code>).</p>`,
+r`Add a fifth number and update the loop limit. What is the new sum?`,
+r`
+section .data
+nums dq 1, 2, 3, 4       ; four 8-byte values
+
+section .text
+global _start
+
+_start:
+    xor rdi, rdi         ; sum = 0
+    xor rcx, rcx         ; i = 0
+.next:
+    add rdi, [nums + rcx*8]
+    inc rcx
+    cmp rcx, 4
+    jl .next             ; loop while i < 4
+
+    mov rax, 60
+    syscall
+`,r`
+Exit code: 10   (1 + 2 + 3 + 4)
+`,['Why multiply the index by 8 in <code>[nums + rcx*8]</code>?',['Each element is 8 bytes wide','Registers are 8 bits','It is a typo'],0,'Addresses are in bytes, and each <code>dq</code> value takes 8 bytes.'])
+]}
+];
+
+const ORDER=['st','py','js','ts','ht','jv','c','cp','cs','as'];
+const BY={};LANGS.forEach(l=>{BY[l.id]=l;l.lessons.forEach((x,i)=>{x.lang=l;x.idx=i;});});
+const ALL=LANGS.flatMap(l=>l.lessons);
+const LOOK={};ALL.forEach(x=>LOOK[x.id]=x);
+let done={};
+try{done=JSON.parse(localStorage.getItem('z2d-done')||'{}')||{};}catch(e){done={};}
+const save=()=>{try{localStorage.setItem('z2d-done',JSON.stringify(done));}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const cnt=l=>l.lessons.filter(x=>done[x.id]).length;
+
+function renderNav(cur){
+  const nav=$('#nav');let h='<div class="nlabel">Courses</div>';
+  LANGS.forEach(l=>{
+    const on=cur&&cur.lang===l;
+    h+='<button class="tk" type="button" data-lang="'+l.id+'" aria-current="'+(on?'true':'false')+'"><span>'+esc(l.name)+'</span><small>'+cnt(l)+'/'+l.lessons.length+'</small></button>';
+    if(on){
+      let last='';
+      l.lessons.forEach(x=>{
+        if(x.lv!==last){last=x.lv;h+='<div class="lv" style="color:'+LV[x.lv][1]+'"><i style="background:'+LV[x.lv][1]+'"></i>'+LV[x.lv][0]+'</div>';}
+        h+='<button class="ls'+(done[x.id]?' done':'')+'" type="button" data-id="'+x.id+'" aria-current="'+(x===cur?'true':'false')+'"><span class="ck">'+(done[x.id]?'&#10003;':'')+'</span><span>'+esc(x.t)+'</span></button>';
+      });
+    }
+  });
+  nav.innerHTML=h;
+  const total=ALL.length,d=ALL.filter(x=>done[x.id]).length;
+  $('#overall').textContent=d+' of '+total+' lessons';
+}
+
+function renderHome(){
+  renderNav(null);
+  const total=ALL.length;
+  let h='<div class="hero"><h1>Learn to code, from your first line to advanced topics.</h1><p>Ten courses, '+total+' lessons. Each lesson has a short explanation, code you can edit and a quiz. JavaScript, TypeScript, HTML and Python run right here in the page.</p><button class="cta" type="button" data-id="st1">Start with lesson 1</button></div><div class="cards">';
+  LANGS.forEach(l=>{
+    const c=cnt(l),n=l.lessons.length;
+    h+='<button class="card" type="button" data-lang="'+l.id+'"><h3>'+esc(l.name)+'<small>'+c+'/'+n+'</small></h3><p>'+esc(l.blurb)+'</p><div class="bar"><b style="width:'+(100*c/n)+'%"></b></div></button>';
+  });
+  h+='</div><div class="path"><h2 style="font-size:20px">A suggested path</h2><ol><li><strong>Start here</strong> to learn what code is.</li><li>Pick <strong>Python</strong> or <strong>JavaScript</strong> as your first real language.</li><li>For websites, add <strong>HTML &amp; CSS</strong>, then <strong>TypeScript</strong>.</li><li>For how computers really work, go <strong>C</strong>, then <strong>Assembly</strong>, then <strong>C++</strong>.</li><li>For large applications and jobs, learn <strong>Java</strong> or <strong>C#</strong>.</li></ol></div>';
+  $('#main').innerHTML=h;
+  document.title='Zero to Dev';
+}
+
+let runId=0,pyP=null,tsP=null,pyodide=null;
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(s);});}
+
+function renderLesson(x){
+  const l=x.lang;renderNav(x);
+  const prev=l.lessons[x.idx-1],next=l.lessons[x.idx+1];
+  const rows=Math.min(Math.max(x.c.split('\n').length,8),24);
+  let h='<article class="lesson"><div class="crumb"><span>'+esc(l.name)+'</span><span>Lesson '+(x.idx+1)+' of '+l.lessons.length+'</span><span class="tag" style="color:'+LV[x.lv][1]+'">'+LV[x.lv][0]+'</span></div><h1>'+esc(x.t)+'</h1><div class="prose">'+x.x+'</div><div class="try"><strong>Try this:</strong> '+x.tr+'</div>';
+  h+='<div class="ed"><div class="edbar"><span class="lbl">'+esc(l.name==='Start here'?'JavaScript':l.name)+'</span>';
+  h+='<button class="btn" id="reset" type="button">Reset</button>';
+  h+=l.run?'<button class="btn run" id="run" type="button">Run &#9654;</button>':'<button class="btn run" id="run" type="button">Reveal output</button>';
+  h+='</div><textarea class="code" id="code" rows="'+rows+'" spellcheck="false" autocapitalize="off" aria-label="Code editor"></textarea>';
+  h+='<div class="out'+(l.run==='html'?' web':'')+'" id="out" aria-live="polite">'+(l.run?'<span class="s">Press Run to see the result.</span>':'<span class="s">Read the code and predict the output first, then reveal it.</span>')+'</div></div>';
+  if(l.how)h+='<p class="how"><strong>Run it on your computer:</strong> '+l.how+'</p>';
+  h+='<section class="quiz" id="quiz"><h3>Check yourself</h3><p style="margin:0 0 10px">'+x.q[0]+'</p>';
+  x.q[1].forEach((o,i)=>{h+='<button class="opt" type="button" data-i="'+i+'">'+o+'</button>';});
+  h+='<p class="why" id="why"></p></section>';
+  h+='<div class="pn"><button type="button" id="pv"'+(prev?'':' disabled')+'>&larr; '+(prev?esc(prev.t):'Previous')+'</button><button type="button" id="nx"'+(next?'':' disabled')+'>'+(next?esc(next.t):'Next')+' &rarr;</button></div></article>';
+  $('#main').innerHTML=h;
+  const ta=$('#code');ta.value=x.c;
+  document.title=x.t+' | Zero to Dev';
+  $('#reset').onclick=()=>{ta.value=x.c;};
+  ta.addEventListener('keydown',e=>{
+    if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart,en=ta.selectionEnd;ta.setRangeText('    ',s,en,'end');}
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('#run').click();}
+  });
+  $('#run').onclick=()=>runCode(x);
+  if(done[x.id])$('#quiz').dataset.done='1';
+  $('#quiz').querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(x,b));
+  $('#pv').onclick=()=>{if(prev)location.hash=prev.id;};
+  $('#nx').onclick=()=>{if(next)location.hash=next.id;};
+  window.scrollTo(0,0);
+}
+
+function answer(x,b){
+  const i=+b.dataset.i,ok=i===x.q[2];
+  const opts=$('#quiz').querySelectorAll('.opt');
+  if(ok){
+    opts.forEach(o=>o.classList.remove('bad'));b.classList.add('good');
+    $('#why').innerHTML='<b class="ok">Correct.</b> '+x.q[3];
+    if(!done[x.id]){done[x.id]=1;save();renderNav(x);}
+  }else{
+    b.classList.add('bad');
+    $('#why').innerHTML='<b class="no">Not quite.</b> Try another answer.';
+  }
+}
+
+function out(kind,text){
+  const o=$('#out');if(!o)return;
+  const d=document.createElement('div');if(kind==='error')d.className='e';else if(kind==='warn')d.className='w';else if(kind==='sys')d.className='s';
+  d.textContent=text;o.appendChild(d);
+}
+function resetOut(msg){const o=$('#out');o.innerHTML='';if(msg)out('sys',msg);}
+
+function frameDoc(code){
+  const boot='(function(){var P=function(k,a){parent.postMessage({z2d:1,id:'+runId+',k:k,v:a},"*")};'
+  +'var f=function(x){try{if(typeof x==="string")return x;if(x===undefined||x===null||typeof x==="number"||typeof x==="boolean"||typeof x==="bigint"||typeof x==="symbol"||typeof x==="function")return String(x);if(x instanceof Error)return x.stack||String(x);var rep=function(k,v){return typeof v==="function"?"[Function]":typeof v==="bigint"?v+"n":v instanceof Map?{Map:Array.from(v)}:v instanceof Set?{Set:Array.from(v)}:v};var s=JSON.stringify(x,rep);return s.length>70?JSON.stringify(x,rep,2):s}catch(e){return String(x)}};'
+  +'["log","info","warn","error"].forEach(function(m){console[m]=function(){P(m,[].map.call(arguments,f).join(" "))}});'
+  +'window.onerror=function(m,s,l){P("error",m+(l?" (line "+l+")":""));return true};'
+  +'window.addEventListener("unhandledrejection",function(e){P("error","Unhandled rejection: "+f(e.reason))})})();';
+  return '<script>'+boot+'<'+'/script><script>'+code.replace(/<\/script/gi,'<\\/script')+'<'+'/script>';
+}
+
+let idleT=null;
+function runFrame(js){
+  const o=$('#out');o.innerHTML='';
+  const fr=document.createElement('iframe');fr.setAttribute('sandbox','allow-scripts');fr.style.display='none';
+  const my=++runId;fr.srcdoc=frameDoc(js);o.appendChild(fr);
+  let got=0;
+  const fin=()=>{if(runId===my&&!got)out('sys','(no output)');};
+  clearTimeout(idleT);idleT=setTimeout(fin,1800);
+  window.__h=e=>{
+    const d=e.data;if(!d||!d.z2d||d.id!==my)return;
+    got++;out(d.k==='error'?'error':d.k==='warn'?'warn':'log',d.v);
+  };
+}
+window.addEventListener('message',e=>{if(window.__h)window.__h(e);});
+
+async function runCode(x){
+  const l=x.lang,code=$('#code').value,btn=$('#run');
+  if(!l.run){
+    const o=$('#out');o.innerHTML='';
+    const pre=document.createElement('div');pre.textContent=x.o;o.appendChild(pre);
+    btn.textContent='Show again';return;
+  }
+  if(l.run==='html'){
+    const o=$('#out');o.innerHTML='';
+    const fr=document.createElement('iframe');fr.setAttribute('sandbox','allow-scripts');fr.title='Preview';fr.srcdoc=code;o.appendChild(fr);return;
+  }
+  if(l.run==='js'){runFrame(code);return;}
+  if(l.run==='ts'){
+    resetOut('Loading TypeScript compiler…');btn.disabled=true;
+    try{
+      if(!window.ts){tsP=tsP||loadScript('https://cdnjs.cloudflare.com/ajax/libs/typescript/5.4.5/typescript.min.js');await tsP;}
+      const res=ts.transpileModule(code,{reportDiagnostics:true,compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.None}});
+      if(res.diagnostics&&res.diagnostics.length){
+        resetOut();res.diagnostics.forEach(d=>out('error','Syntax error: '+ts.flattenDiagnosticMessageText(d.messageText,'\n')));
+      }else runFrame(res.outputText);
+    }catch(err){resetOut();out('error','Could not load the TypeScript compiler. Check your connection and try again.');}
+    btn.disabled=false;return;
+  }
+  if(l.run==='py'){
+    btn.disabled=true;
+    try{
+      if(!pyodide){
+        resetOut('Loading Python (about 10 MB, first run only)…');
+        pyP=pyP||(async()=>{await loadScript('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');return await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'});})();
+        pyodide=await pyP;
+      }
+      resetOut();
+      pyodide.setStdout({batched:s=>out('log',s)});
+      pyodide.setStderr({batched:s=>out('error',s)});
+      const g=pyodide.globals.get('dict')();
+      let any=false;
+      try{await pyodide.runPythonAsync(code,{globals:g});}
+      catch(err){
+        const lines=String(err.message||err).trim().split('\n');
+        const i=lines.findIndex(s=>s.includes('File "<exec>"'));
+        out('error',lines.slice(Math.max(i,0)).join('\n'));any=true;
+      }
+      g.destroy();
+      if(!$('#out').children.length)out('sys','(no output)');
+    }catch(err){pyP=null;resetOut();out('error','Could not load Python. Check your connection and try again.');}
+    btn.disabled=false;return;
+  }
+}
+
+function route(){
+  const id=location.hash.slice(1);
+  const x=LOOK[id];
+  if(x)renderLesson(x);
+  else if(BY[id]){location.hash=BY[id].lessons.find(z=>!done[z.id])?BY[id].lessons.find(z=>!done[z.id]).id:BY[id].lessons[0].id;}
+  else renderHome();
+  $('#nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-id],[data-lang]');if(!t||!t.closest('#nav,#main'))return;
+  if(t.dataset.id){location.hash=t.dataset.id;}
+  else if(t.dataset.lang){const l=BY[t.dataset.lang];const nx=l.lessons.find(z=>!done[z.id])||l.lessons[0];if(location.hash.slice(1)===nx.id)route();else location.hash=nx.id;}
+});
+$('#home').onclick=()=>{if(location.hash)location.hash='';else route();history.replaceState(null,'',location.pathname+location.search);route();};
+$('#menu').onclick=()=>{const n=$('#nav');const o=n.classList.toggle('open');$('#menu').setAttribute('aria-expanded',o);};
+window.addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>

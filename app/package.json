@@ -1,0 +1,62 @@
+{
+  "name": "zero-to-dev",
+  "productName": "Zero to Dev",
+  "version": "1.1.0",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "build": "node build.js",
+    "start": "node build.js && electron .",
+    "test": "node test.js",
+    "smoke": "node build.js && electron . --smoke",
+    "dist": "node build.js && electron-packager . --overwrite --no-asar --out=release --ignore=^/release",
+    "setup": "node build.js && electron-builder --win"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "sql.js": "^1.10.3",
+    "typescript": "^5.4.5"
+  },
+  "description": "Zero to Dev: a coding course that runs real code, with Gemini help",
+  "author": "Zero to Dev contributors",
+  "build": {
+    "appId": "com.zerotodev.app",
+    "productName": "Zero to Dev",
+    "asar": false,
+    "directories": {
+      "output": "installer"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "native.js",
+      "extras.js",
+      "shim.js",
+      "runner.js",
+      "gemini.js",
+      "prelude.js",
+      "web/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "Zero-to-Dev-Setup-${version}.exe"
+    }
+  }
+}
