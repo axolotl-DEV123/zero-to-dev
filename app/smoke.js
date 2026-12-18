@@ -108,12 +108,22 @@ module.exports = (app, win) => {
       await js(`localStorage.setItem('z2d-set',JSON.stringify({theme:'dark',lang:'en',ui:'de'}));location.reload()`);
       await new Promise(r => setTimeout(r, 2500));
       report.german = await js(`(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));
-        const r={dbg:[typeof DE_ON,typeof DE_ON!=='undefined'&&DE_ON,SET.ui,localStorage.getItem('z2d-set'),document.documentElement.lang],menu:$('#menu').textContent,settings:$('#setBtn').textContent,home:document.querySelector('#nav').innerText.includes('Lektionen erledigt')||document.querySelector('header').innerText};
+        const r={dbg:[typeof TR_ON,typeof TR_ON!=='undefined'&&TR_ON,SET.ui,localStorage.getItem('z2d-set'),document.documentElement.lang],menu:$('#menu').textContent,settings:$('#setBtn').textContent,home:document.querySelector('#nav').innerText.includes('Lektionen erledigt')||document.querySelector('header').innerText};
         IVSAM=async p=>({text:JSON.stringify({t:JSON.parse(p.slice(p.indexOf('\\n')+1)).map(s=>'DE:'+s)})});
         location.hash='py2';await w(2500);
         r.prose=document.querySelector('.prose').innerText.slice(0,10);r.code=!document.querySelector('.prose code')||!/^DE:/.test(document.querySelector('.prose code').innerText);
         r.run=$('#run').textContent;r.cached=Object.keys(ld('z2d-dt',{})).length>0;r.spoken=MI_SET.spoken;
         localStorage.setItem('z2d-set',JSON.stringify({theme:'dark',lang:'de'}));return r})()`);
+      // another language: everything goes through the fake AI, cached per language
+      await js(`localStorage.setItem('z2d-set',JSON.stringify({theme:'dark',lang:'en',ui:'es'}));location.reload()`);
+      await new Promise(r => setTimeout(r, 2500));
+      report.spanish = await js(`(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));
+        const r={lang:document.documentElement.lang,tr:TR_ON,rtl:document.documentElement.dir};
+        IVSAM=async p=>({text:JSON.stringify({t:JSON.parse(p.slice(p.indexOf('\\n')+1)).map(s=>'ES:'+s)})});
+        location.hash='py2';await w(200);route();await w(2500);
+        r.prose=document.querySelector('.prose').innerText.slice(0,3);r.menu=$('#menu').textContent;
+        r.cache=Object.keys(ld('z2d-dt-es',{})).length>0;r.noDeCache=Object.keys(ld('z2d-dt',{})).length;r.spoken=MI_SET.spoken;
+        localStorage.setItem('z2d-set',JSON.stringify({theme:'dark',lang:'en'}));return r})()`);
       await js('document.querySelector("#setBtn")&&0; location.hash="pyx3"; document.querySelector("#nav").scrollTop=520');
       await new Promise(r => setTimeout(r, 500));
       win.showInactive();

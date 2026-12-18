@@ -20,6 +20,7 @@ To run Python, JavaScript or Java lessons on your own machine, install [Python](
 - **Ask Gemini** chat inside every lesson.
 - German mode: Settings, App language, Deutsch. Menus switch at once; lesson text is translated by Gemini the first time you open it and then saved.
 - Built-in **Git & GitHub guide**: every command, branches, pull requests, undoing mistakes, and a practice checklist.
+- **App language** (Settings): English, German and 17 more (Spanish, French, Italian, Portuguese, Dutch, Polish, Czech, Romanian, Swedish, Turkish, Russian, Ukrainian, Arabic, Hindi, Chinese, Japanese, Korean, Indonesian, Vietnamese). German menus are instant; other languages are translated by Gemini on first use and saved.
 - **Lua for Minecraft** track (12 lessons): plain Lua, then ComputerCraft turtles, redstone and events. Read, predict, reveal.
 - **ADHD focus mode** (Settings): hides the lesson list, calms the page, 15-minute focus timer with breaks, a box to park distracting thoughts, and a nudge after 3 idle minutes.
 - Study sessions, job path, mock interviews, résumé review.

@@ -174,7 +174,7 @@ const SET = Object.assign({ theme: 'system', lang: 'en', ui: 'en', adhd: false }
 const applySet = () => {
   if (SET.theme === 'system') delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = SET.theme;
-  MI_SET.spoken = SET.ui === 'de' ? 'de' : SET.lang;
+  MI_SET.spoken = SET.ui !== 'en' ? SET.ui : SET.lang;
   document.body.classList.toggle('adhd', !!SET.adhd);
   if (adReady) adhdSync();
   lsSet('zl-rsp', MI_SET.spoken);
@@ -185,7 +185,7 @@ setBtn.type = 'button'; setBtn.id = 'setBtn'; setBtn.className = 'btn2'; setBtn.
 document.querySelector('header.top').append(setBtn);
 const setDlg = document.createElement('dialog');
 setDlg.id = 'setDlg'; setDlg.className = 'natdlg'; setDlg.setAttribute('aria-labelledby', 'setTitle');
-setDlg.innerHTML = '<h2 id="setTitle">Settings</h2><div class="form"><label>Theme<select id="setTheme"><option value="system">Same as Windows</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>App language<select id="setUi"><option value="en">English</option><option value="de">Deutsch</option></select></label><label>AI language<select id="setLang">' + Object.keys(IVLANG).map(k => '<option value="' + k + '">' + IVLANG[k][0] + '</option>').join('') + '</select></label><label><input type="checkbox" id="setAdhd" style="width:auto"> ADHD focus mode</label></div><p class="how">ADHD focus mode hides the lesson list, calms the page, adds a 15-minute focus timer with breaks, a box to park distracting thoughts, and a nudge after 3 idle minutes. AI language is what Gemini uses for mock interviews and résumé reviews. In German, menus are translated at once and lesson text is translated by Gemini the first time you open it (needs a Gemini key, then it is saved on this computer).</p><div class="chrow"><button class="btn" type="button" id="setClose">Close</button></div>';
+setDlg.innerHTML = '<h2 id="setTitle">Settings</h2><div class="form"><label>Theme<select id="setTheme"><option value="system">Same as Windows</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>App language<select id="setUi">' + Object.keys(IVLANG).map(k => '<option value="' + k + '">' + IVLANG[k][0] + '</option>').join('') + '</select></label><label>AI language<select id="setLang">' + Object.keys(IVLANG).map(k => '<option value="' + k + '">' + IVLANG[k][0] + '</option>').join('') + '</select></label><label><input type="checkbox" id="setAdhd" style="width:auto"> ADHD focus mode</label></div><p class="how">ADHD focus mode hides the lesson list, calms the page, adds a 15-minute focus timer with breaks, a box to park distracting thoughts, and a nudge after 3 idle minutes. AI language is what Gemini uses for mock interviews and résumé reviews. In German, menus are translated at once. Every other app language, and all lesson text, is translated by Gemini the first time you open it (needs a Gemini key, then it is saved on this computer).</p><div class="chrow"><button class="btn" type="button" id="setClose">Close</button></div>';
 document.body.append(setDlg);
 setBtn.onclick = () => { $('#setTheme').value = SET.theme; $('#setLang').value = SET.lang; $('#setUi').value = SET.ui; $('#setAdhd').checked = !!SET.adhd; setDlg.showModal(); };
 $('#setClose').onclick = () => setDlg.close();

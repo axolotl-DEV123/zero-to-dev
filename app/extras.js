@@ -1,5 +1,7 @@
 // Loaded last: German interface (menus at once, lesson text via Gemini) and a Gemini chat per lesson.
-const DE_ON = SET.ui === 'de';
+const TR_ON = SET.ui !== 'en' && !!IVLANG[SET.ui];
+const DE = SET.ui === 'de';
+const UI_NAME = TR_ON ? IVLANG[SET.ui][0] : 'English';
 
 /* ---------------- chat with Gemini about the open lesson ---------------- */
 {
@@ -117,8 +119,8 @@ const DICT = {
   'Used for the AI interviewer and AI reviews. Create a key in Google AI Studio. It is stored encrypted on this computer. What you submit for AI review is sent to Google, and on the free tier Google may use it to improve their products.':
     'Wird für den KI-Interviewer, die KI-Prüfung, den Chat und die Übersetzung verwendet. Erstelle einen Schlüssel in Google AI Studio. Er wird verschlüsselt auf diesem Computer gespeichert. Was du zur KI-Prüfung abschickst, geht an Google; im kostenlosen Tarif darf Google es zur Verbesserung seiner Produkte nutzen.',
   'Theme': 'Design', 'Same as Windows': 'Wie Windows', 'Light': 'Hell', 'Dark': 'Dunkel', 'App language': 'App-Sprache', 'AI language': 'KI-Sprache',
-  'AI language is what Gemini uses for mock interviews and résumé reviews. In German, menus are translated at once and lesson text is translated by Gemini the first time you open it (needs a Gemini key, then it is saved on this computer).':
-    'Die KI-Sprache nutzt Gemini für Probegespräche und Lebenslauf-Checks. Auf Deutsch werden Menüs sofort übersetzt; Lektionstexte übersetzt Gemini beim ersten Öffnen (braucht einen Gemini-Schlüssel, danach ist die Übersetzung auf diesem Computer gespeichert).',
+  'AI language is what Gemini uses for mock interviews and résumé reviews. In German, menus are translated at once. Every other app language, and all lesson text, is translated by Gemini the first time you open it (needs a Gemini key, then it is saved on this computer).':
+    'Die KI-Sprache nutzt Gemini für Probegespräche und Lebenslauf-Checks. Auf Deutsch werden Menüs sofort übersetzt. Jede andere App-Sprache und alle Lektionstexte übersetzt Gemini beim ersten Öffnen (braucht einen Gemini-Schlüssel, danach ist die Übersetzung auf diesem Computer gespeichert).',
   'Passed.': 'Bestanden.', 'Fix the lines marked ×, then press Check again. Stuck? Use the hint button.': 'Korrigiere die mit × markierten Zeilen und prüfe erneut. Hängst du? Nutze den Tipp-Knopf.',
   'An AI can be wrong. Run your code to be sure.': 'Eine KI kann sich irren. Führe deinen Code aus, um sicherzugehen.',
   'Everything is stored on this computer.': 'Alles wird auf diesem Computer gespeichert.',
@@ -139,17 +141,19 @@ const RULES = [
   [/^(.*) \(optional\)$/, (m, t) => (t(m[1]) || m[1]) + ' (optional)'],
   [/^(\d+)\/(\d+)$/, m => m[0]],
 ];
-const DT = DE_ON ? ld('z2d-dt', {}) : {};
+const DT_KEY = DE ? 'z2d-dt' : 'z2d-dt-' + SET.ui;
+const DT = TR_ON ? ld(DT_KEY, {}) : {};
 const DT_SKIP = 'pre,code,textarea,script,style,.code,#out,[data-nodt],.codewrap';
 const DT_BLOCK = '.prose,.try,.task,.quiz>p,.quiz .opt,#why';
 const dtLookup = t => {
-  if (DICT[t]) return DICT[t];
+  if (DE && DICT[t]) return DICT[t];
   if (DT[t]) return DT[t];
-  for (const [re, f] of RULES) { const m = re.exec(t); if (m) { const r = f(m, dtLookup); if (r) return r; } }
+  if (DE) for (const [re, f] of RULES) { const m = re.exec(t); if (m) { const r = f(m, dtLookup); if (r) return r; } }
   return '';
 };
-if (DE_ON) {
-  document.documentElement.lang = 'de';
+if (TR_ON) {
+  document.documentElement.lang = SET.ui;
+  if (SET.ui === 'ar') document.documentElement.dir = 'rtl';
   const waiting = new Map(); // item (text or html) -> [{kind, node}]
   let timer = 0, busy = false, noted = false, saveT = 0;
   const banner = msg => {
@@ -170,11 +174,11 @@ if (DE_ON) {
     const items = []; let size = 0;
     for (const k of waiting.keys()) { if (items.length && (size + k.length > 12000 || items.length >= 60)) break; items.push(k); size += k.length; }
     try {
-      const prompt = 'Translate every item of the JSON array below from English into German (informal "du"). Items are interface text or small pieces of HTML from a programming course. Keep every HTML tag, attribute and entity exactly as it is and translate only the readable text. Never translate anything inside <code> or <pre>, code, identifiers, commands, file names or product names such as Python, JavaScript, Git. Keep numbers and symbols such as ·, →, ▶. Reply with JSON only: {"t":[...]} holding exactly ' + items.length + ' strings in the same order.\n' + JSON.stringify(items);
+      const prompt = 'Translate every item of the JSON array below from English into ' + (DE ? 'German (informal "du")' : UI_NAME) + '. Items are interface text or small pieces of HTML from a programming course. Keep every HTML tag, attribute and entity exactly as it is and translate only the readable text. Never translate anything inside <code> or <pre>, code, identifiers, commands, file names or product names such as Python, JavaScript, Git. Keep numbers and symbols such as ·, →, ▶. Reply with JSON only: {"t":[...]} holding exactly ' + items.length + ' strings in the same order.\n' + JSON.stringify(items);
       const j = ivJson(await ivAsk(prompt, { level: 'low' }));
       if (!j || !Array.isArray(j.t) || j.t.length !== items.length) throw { message: 'The translation came back in an unreadable format.' };
       items.forEach((k, i) => { const out = String(j.t[i]); DT[k] = out; (waiting.get(k) || []).forEach(e => put(e, out)); waiting.delete(k); });
-      clearTimeout(saveT); saveT = setTimeout(() => { try { sv('z2d-dt', DT); } catch (e) {} }, 800);
+      clearTimeout(saveT); saveT = setTimeout(() => { try { sv(DT_KEY, DT); } catch (e) {} }, 800);
     } catch (e) {
       items.forEach(k => waiting.delete(k)); // do not loop on a failing request
       banner('Translation failed: ' + ((e && e.message) || 'unknown error').slice(0, 140));
